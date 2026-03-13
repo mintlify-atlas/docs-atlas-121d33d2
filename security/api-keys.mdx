@@ -1,0 +1,587 @@
+---
+title: 'API Key Management'
+description: 'Complete guide to managing API keys for all supported LLM providers'
+icon: 'key'
+---
+
+## Overview
+
+STRIDE GPT requires API keys to connect to LLM providers. This guide covers how to obtain, configure, and securely manage API keys for all supported providers.
+
+<Info>
+API keys are sensitive credentials that can incur charges. Always protect them and monitor usage regularly.
+</Info>
+
+## Supported LLM Providers
+
+STRIDE GPT supports the following LLM providers:
+
+<CardGroup cols={3}>
+  <Card title="OpenAI" icon="openai" />
+  <Card title="Anthropic" icon="brain" />
+  <Card title="Google AI" icon="google" />
+  <Card title="Mistral AI" icon="server" />
+  <Card title="Groq" icon="bolt" />
+  <Card title="GitHub" icon="github" />
+  <Card title="Ollama" icon="laptop" />
+  <Card title="LM Studio" icon="desktop" />
+</CardGroup>
+
+## Obtaining API Keys
+
+### OpenAI (GPT Models)
+
+<Steps>
+  <Step title="Create Account">
+    Sign up at [platform.openai.com](https://platform.openai.com/)
+  </Step>
+  
+  <Step title="Add Payment Method">
+    Navigate to **Settings** → **Billing** and add a payment method
+  </Step>
+  
+  <Step title="Generate API Key">
+    - Go to **API Keys** section
+    - Click **Create new secret key**
+    - Name your key (e.g., "STRIDE-GPT-Production")
+    - Copy and save the key immediately (shown only once)
+  </Step>
+  
+  <Step title="Set Spending Limits">
+    - Go to **Settings** → **Billing** → **Usage limits**
+    - Set monthly budget caps
+    - Configure email alerts for usage thresholds
+  </Step>
+</Steps>
+
+**Models available:** GPT-5.2, GPT-5.2 Pro, GPT-5 Mini, GPT-5 Nano, GPT-5, GPT-4.1
+
+**Pricing:** [View OpenAI Pricing](https://openai.com/api/pricing/)
+
+### Anthropic (Claude Models)
+
+<Steps>
+  <Step title="Create Account">
+    Sign up at [console.anthropic.com](https://console.anthropic.com/)
+  </Step>
+  
+  <Step title="Purchase Credits">
+    - Navigate to **Plans & Billing**
+    - Add credits or set up pay-as-you-go
+    - Configure budget alerts
+  </Step>
+  
+  <Step title="Generate API Key">
+    - Go to **API Keys** section
+    - Click **Create Key**
+    - Name your key and set permissions
+    - Copy and save the key securely
+  </Step>
+</Steps>
+
+**Models available:** Claude Sonnet 4.5, Claude Haiku 4.5, Claude Opus 4.5, Claude 3.7 series
+
+**Extended Thinking:** Enable in STRIDE GPT UI for enhanced reasoning (Claude 4.5+ models)
+
+**Pricing:** [View Anthropic Pricing](https://www.anthropic.com/pricing)
+
+### Google AI (Gemini Models)
+
+<Steps>
+  <Step title="Access AI Studio">
+    Go to [aistudio.google.com](https://aistudio.google.com/)
+  </Step>
+  
+  <Step title="Get API Key">
+    - Click **Get API Key** in the interface
+    - Create new API key or use existing
+    - Copy the key
+  </Step>
+  
+  <Step title="Enable Billing (Optional)">
+    - Free tier available with rate limits
+    - Link Google Cloud project for higher limits
+    - Set up billing alerts in Google Cloud Console
+  </Step>
+</Steps>
+
+**Models available:** Gemini 3 Pro Preview, Gemini 3 Flash Preview, Gemini 2.5 Pro, Gemini 2.5 Flash, Gemini 2.5 Flash Lite
+
+**Pricing:** [View Google AI Pricing](https://ai.google.dev/pricing)
+
+### Mistral AI
+
+<Steps>
+  <Step title="Create Account">
+    Sign up at [console.mistral.ai](https://console.mistral.ai/)
+  </Step>
+  
+  <Step title="Add Credits">
+    - Navigate to **Billing**
+    - Purchase credits or enable pay-as-you-go
+    - Set budget limits
+  </Step>
+  
+  <Step title="Generate API Key">
+    - Go to **API Keys** section
+    - Click **Create new key**
+    - Copy and save the key
+  </Step>
+</Steps>
+
+**Models available:** Mistral Large 3, Medium 3.1, Small 3.2, Ministral 3 (8B/14B), Magistral 1.2 (Medium/Small)
+
+**Pricing:** [View Mistral Pricing](https://mistral.ai/technology/#pricing)
+
+### Groq
+
+<Steps>
+  <Step title="Create Account">
+    Sign up at [console.groq.com](https://console.groq.com/)
+  </Step>
+  
+  <Step title="Generate API Key">
+    - Navigate to **API Keys**
+    - Click **Create API Key**
+    - Name your key
+    - Copy and store securely
+  </Step>
+</Steps>
+
+**Models available:** OpenAI GPT-OSS (120B, 20B), Llama 3.3 70B, Llama 3.1 8B, DeepSeek R1, Moonshot Kimi K2, Qwen3 32B
+
+**Pricing:** [View Groq Pricing](https://groq.com/pricing/)
+
+### GitHub (Repository Analysis)
+
+<Steps>
+  <Step title="Navigate to Settings">
+    Go to [github.com/settings/tokens](https://github.com/settings/tokens)
+  </Step>
+  
+  <Step title="Create Personal Access Token">
+    - Click **Generate new token** → **Generate new token (classic)**
+    - Name: "STRIDE-GPT Repository Analysis"
+    - Expiration: Choose appropriate duration
+    - Scopes: Select **repo** (for private repos) or **public_repo** (for public only)
+  </Step>
+  
+  <Step title="Copy Token">
+    Copy the token immediately (shown only once) and store securely
+  </Step>
+</Steps>
+
+**Used for:** Analyzing GitHub repositories (including GitHub Enterprise) to generate threat models based on README and code files
+
+**GitHub Enterprise:** STRIDE GPT automatically detects Enterprise URLs and configures the correct API endpoint
+
+### Local Models (No API Key Required)
+
+<Tabs>
+  <Tab title="Ollama">
+    <Steps>
+      <Step title="Install Ollama">
+        ```bash
+        # macOS/Linux
+        curl -fsSL https://ollama.ai/install.sh | sh
+
+        # Windows
+        # Download from https://ollama.ai/download
+        ```
+      </Step>
+
+      <Step title="Pull Models">
+        ```bash
+        # Download a model
+        ollama pull llama3.3
+        ollama pull mistral
+        ollama pull codellama
+        ```
+      </Step>
+
+      <Step title="Configure Endpoint">
+        Set the endpoint in STRIDE GPT or `.env`:
+        ```bash
+        OLLAMA_ENDPOINT=http://localhost:11434
+        ```
+      </Step>
+
+      <Step title="Start Ollama">
+        ```bash
+        ollama serve
+        ```
+      </Step>
+    </Steps>
+
+    **Benefits:**
+    - ✅ Complete data privacy (nothing leaves your machine)
+    - ✅ No API costs
+    - ✅ Works offline
+    - ✅ No rate limits
+  </Tab>
+
+  <Tab title="LM Studio">
+    <Steps>
+      <Step title="Download LM Studio">
+        Download from [lmstudio.ai](https://lmstudio.ai/)
+      </Step>
+
+      <Step title="Install and Download Models">
+        - Open LM Studio
+        - Browse and download models from the catalog
+        - Recommended: Llama 3.3, Mistral, Mixtral
+      </Step>
+
+      <Step title="Start Local Server">
+        - Go to **Local Server** tab
+        - Select a model
+        - Click **Start Server**
+        - Default endpoint: `http://localhost:1234`
+      </Step>
+
+      <Step title="Configure STRIDE GPT">
+        Set the endpoint:
+        ```bash
+        LM_STUDIO_ENDPOINT=http://localhost:1234
+        ```
+      </Step>
+    </Steps>
+
+    **Benefits:**
+    - ✅ User-friendly GUI
+    - ✅ Complete privacy
+    - ✅ No API costs
+    - ✅ OpenAI-compatible API
+  </Tab>
+</Tabs>
+
+## Configuring API Keys in STRIDE GPT
+
+### Method 1: Environment Variables (Recommended)
+
+Create a `.env` file in the STRIDE GPT root directory:
+
+```bash .env
+# LLM Provider API Keys
+OPENAI_API_KEY=sk-proj-...
+ANTHROPIC_API_KEY=sk-ant-...
+GOOGLE_API_KEY=AIza...
+MISTRAL_API_KEY=...
+GROQ_API_KEY=gsk_...
+GITHUB_API_KEY=ghp_...
+
+# Local Model Endpoints
+OLLAMA_ENDPOINT=http://localhost:11434
+LM_STUDIO_ENDPOINT=http://localhost:1234
+```
+
+**Setup:**
+
+```bash
+# Copy example file
+cp .env.example .env
+
+# Edit with your keys
+nano .env
+
+# Start STRIDE GPT (keys auto-loaded)
+streamlit run main.py
+```
+
+### Method 2: UI Entry
+
+Enter API keys directly in the STRIDE GPT sidebar:
+
+1. Launch STRIDE GPT
+2. Expand **Model Provider** section in sidebar
+3. Select your provider
+4. Enter API key in the text field
+5. Key is stored in browser session only (not persisted)
+
+### Method 3: Docker Environment
+
+For Docker deployments:
+
+```bash
+# Using --env-file
+docker run -p 8501:8501 --env-file .env mrwadams/stridegpt
+
+# Using docker-compose
+docker-compose up
+```
+
+```yaml docker-compose.yml
+services:
+  stride-gpt:
+    image: mrwadams/stridegpt:latest
+    env_file:
+      - .env
+    ports:
+      - "8501:8501"
+```
+
+### Method 4: Streamlit Cloud Secrets
+
+For Streamlit Cloud deployments:
+
+1. Go to your app dashboard on [share.streamlit.io](https://share.streamlit.io)
+2. Navigate to **Settings** → **Secrets**
+3. Add secrets in TOML format:
+
+```toml
+OPENAI_API_KEY = "sk-proj-..."
+ANTHROPIC_API_KEY = "sk-ant-..."
+GOOGLE_API_KEY = "AIza..."
+MISTRAL_API_KEY = "..."
+GROQ_API_KEY = "gsk_..."
+GITHUB_API_KEY = "ghp_..."
+```
+
+## API Key Security
+
+### Rotation Strategy
+
+Regularly rotate API keys:
+
+<Steps>
+  <Step title="Create New Key">
+    Generate a new API key in your provider's dashboard
+  </Step>
+  
+  <Step title="Update Configuration">
+    Replace old key in `.env` file or UI
+  </Step>
+  
+  <Step title="Test New Key">
+    Verify new key works correctly
+  </Step>
+  
+  <Step title="Revoke Old Key">
+    Delete old key from provider dashboard
+  </Step>
+</Steps>
+
+**Rotation schedule:**
+- **Production:** Every 90 days
+- **Development:** Every 180 days
+- **After compromise:** Immediately
+
+### Monitoring Usage
+
+Set up monitoring for each provider:
+
+<AccordionGroup>
+  <Accordion title="OpenAI">
+    - Dashboard: [platform.openai.com/usage](https://platform.openai.com/usage)
+    - Set **Usage limits** in billing settings
+    - Configure **Email notifications** for thresholds
+    - Review **Usage by API key** to track specific keys
+  </Accordion>
+
+  <Accordion title="Anthropic">
+    - Dashboard: [console.anthropic.com/settings/usage](https://console.anthropic.com/settings/usage)
+    - Monitor **Credit balance**
+    - Set up **Budget alerts**
+    - Review **API usage logs**
+  </Accordion>
+
+  <Accordion title="Google AI">
+    - Dashboard: [aistudio.google.com](https://aistudio.google.com)
+    - Check **Quota usage**
+    - Monitor in Google Cloud Console for paid tier
+    - Set up **Budget alerts** for billing
+  </Accordion>
+
+  <Accordion title="Mistral AI">
+    - Dashboard: [console.mistral.ai/usage](https://console.mistral.ai/usage)
+    - Monitor **Credit usage**
+    - Set **Budget limits**
+    - Review **API call history**
+  </Accordion>
+
+  <Accordion title="Groq">
+    - Dashboard: [console.groq.com/usage](https://console.groq.com/usage)
+    - Monitor **Request counts**
+    - Check **Rate limit usage**
+    - Review **API logs**
+  </Accordion>
+</AccordionGroup>
+
+### Spending Limits
+
+Protect against unexpected costs:
+
+<Check>Set monthly spending caps in provider dashboards</Check>
+<Check>Configure email alerts at 50%, 75%, and 90% of budget</Check>
+<Check>Use separate keys for testing (with lower limits)</Check>
+<Check>Monitor usage weekly</Check>
+<Check>Review unexpected spikes immediately</Check>
+
+### Key Compromise Response
+
+If an API key is compromised:
+
+<Warning>
+**Act immediately** to prevent unauthorized usage and charges.
+</Warning>
+
+1. **Revoke key immediately** in provider dashboard
+2. **Generate new key** with different name
+3. **Review usage logs** for unauthorized activity
+4. **Check billing** for unexpected charges
+5. **Update all deployments** with new key
+6. **Report to provider** if fraudulent usage detected
+7. **Investigate how** compromise occurred
+8. **Implement additional** security measures
+
+## Cost Optimization
+
+### Choosing Cost-Effective Models
+
+Balance cost and capability:
+
+<CardGroup cols={2}>
+  <Card title="Budget-Friendly" icon="dollar-sign">
+    **For basic threat modeling:**
+    - GPT-5 Nano / GPT-5 Mini
+    - Claude Haiku 4.5
+    - Gemini 2.5 Flash Lite
+    - Mistral Small 3.2
+    - Groq (fast and affordable)
+    - **Best:** Ollama (free, local)
+  </Card>
+
+  <Card title="High-Quality" icon="sparkles">
+    **For comprehensive analysis:**
+    - GPT-5.2 Pro
+    - Claude Opus 4.5
+    - Gemini 3 Pro
+    - Mistral Large 3
+    - Magistral 1.2 Medium (reasoning)
+  </Card>
+</CardGroup>
+
+### Reducing Costs
+
+<AccordionGroup>
+  <Accordion title="Use Local Models for Testing">
+    - Use Ollama or LM Studio for development
+    - Switch to cloud models for final production runs
+    - No API costs during development
+  </Accordion>
+
+  <Accordion title="Optimize Prompts">
+    - Provide clear, concise application descriptions
+    - Avoid redundant information
+    - Use smaller context windows when possible
+  </Accordion>
+
+  <Accordion title="Batch Operations">
+    - Process multiple threat models in one session
+    - Generate all outputs (threat model, attack tree, mitigations) together
+    - Avoid unnecessary regenerations
+  </Accordion>
+
+  <Accordion title="Choose Appropriate Models">
+    - Use smaller models (Mini, Nano, Haiku) for simple applications
+    - Reserve large models (Pro, Opus) for complex systems
+    - Match model capability to task complexity
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+### Common Issues
+
+<AccordionGroup>
+  <Accordion title="Invalid API Key Error">
+    **Symptoms:** "Invalid API key" or "Authentication failed"
+
+    **Solutions:**
+    - Verify key is copied correctly (no extra spaces)
+    - Check key hasn't been revoked
+    - Ensure key has proper permissions
+    - Confirm account has active billing
+    - Regenerate key if necessary
+  </Accordion>
+
+  <Accordion title="Rate Limit Errors">
+    **Symptoms:** "Rate limit exceeded" or "Too many requests"
+
+    **Solutions:**
+    - Wait and retry (rate limits reset periodically)
+    - Upgrade to higher tier plan
+    - Spread requests over time
+    - Use different provider temporarily
+    - Consider local models (no rate limits)
+  </Accordion>
+
+  <Accordion title="Insufficient Credits">
+    **Symptoms:** "Insufficient quota" or "Credits depleted"
+
+    **Solutions:**
+    - Add more credits to account
+    - Set up auto-reload for credits
+    - Add payment method
+    - Check if free tier limits exceeded
+  </Accordion>
+
+  <Accordion title="Connection Errors (Local Models)">
+    **Symptoms:** "Cannot connect to Ollama" or "LM Studio unreachable"
+
+    **Solutions:**
+    - Verify service is running (`ollama serve` or LM Studio server started)
+    - Check endpoint URL is correct
+    - Confirm port is not blocked by firewall
+    - Test connection: `curl http://localhost:11434/api/tags`
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices Summary
+
+<CardGroup cols={2}>
+  <Card title="Storage" icon="database">
+    - Use `.env` files (never commit to git)
+    - Store keys in secure secrets managers
+    - Use environment variables
+    - Never hardcode in source code
+  </Card>
+
+  <Card title="Access Control" icon="lock">
+    - Create separate keys per environment
+    - Use descriptive key names
+    - Limit key permissions
+    - Rotate keys regularly (90 days)
+  </Card>
+
+  <Card title="Monitoring" icon="chart-line">
+    - Set spending limits
+    - Configure usage alerts
+    - Review logs weekly
+    - Track costs by key
+  </Card>
+
+  <Card title="Security" icon="shield">
+    - Never share keys
+    - Revoke unused keys
+    - Investigate anomalies
+    - Respond quickly to compromise
+  </Card>
+</CardGroup>
+
+## Additional Resources
+
+<CardGroup cols={2}>
+  <Card title="Security Best Practices" icon="shield-check" href="/security/best-practices">
+    Complete security deployment guide
+  </Card>
+  <Card title="Data Privacy" icon="shield-halved" href="/security/data-privacy">
+    Understanding data sent to LLM providers
+  </Card>
+  <Card title="Provider Documentation" icon="book" href="/providers/overview">
+    Detailed provider configuration guide
+  </Card>
+  <Card title="Deployment Guide" icon="server" href="/deployment/docker">
+    Deploy STRIDE GPT with Docker
+  </Card>
+</CardGroup>

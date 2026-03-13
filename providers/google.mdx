@@ -1,0 +1,402 @@
+---
+title: "Google AI Provider"
+description: "Configure Gemini models including Gemini 3 Pro/Flash and Gemini 2.5 with 1M context"
+---
+
+## Overview
+
+Google's Gemini models offer exceptional value with massive context windows (up to 1M tokens), strong multi-modal capabilities, and competitive pricing. Gemini 2.5 and 3 series include built-in thinking capabilities for enhanced reasoning.
+
+<Note>
+  Gemini models support the largest context windows of any provider (1M tokens), making them ideal for analyzing entire large codebases in a single pass.
+</Note>
+
+## Available Models
+
+### Gemini 3 Series (Preview)
+
+<AccordionGroup>
+  <Accordion title="gemini-3-pro-preview" icon="star" defaultOpen>
+    **Best for:** Maximum capability and intelligence
+    
+    - **Context:** 200K default, up to 1M tokens
+    - **Thinking:** Built-in thinking mode
+    - **Vision:** Full multi-modal support
+    - **Best Use:** Complex threat modeling, critical systems
+    - **Availability:** Preview/early access
+  </Accordion>
+  
+  <Accordion title="gemini-3-flash-preview" icon="bolt">
+    **Best for:** Fast generation with high intelligence
+    
+    - **Context:** 200K default, up to 1M tokens
+    - **Thinking:** Built-in thinking mode
+    - **Vision:** Full multi-modal support
+    - **Best Use:** Rapid threat model generation
+    - **Availability:** Preview/early access
+  </Accordion>
+</AccordionGroup>
+
+### Gemini 2.5 Series
+
+<AccordionGroup>
+  <Accordion title="gemini-2.5-pro">
+    **Best for:** Production-ready high-end model
+    
+    - **Context:** 200K default, up to 1M tokens
+    - **Thinking:** Configurable thinking mode
+    - **Vision:** Full multi-modal support
+    - **Best Use:** Production threat modeling
+    - **Availability:** General availability
+  </Accordion>
+  
+  <Accordion title="gemini-2.5-flash">
+    **Best for:** Balanced speed and capability
+    
+    - **Context:** 200K default, up to 1M tokens
+    - **Thinking:** Configurable thinking mode
+    - **Vision:** Full multi-modal support
+    - **Best Use:** General-purpose threat modeling
+    - **Availability:** General availability
+  </Accordion>
+  
+  <Accordion title="gemini-2.5-flash-lite">
+    **Best for:** Maximum speed and efficiency
+    
+    - **Context:** 200K default, up to 1M tokens
+    - **Thinking:** Configurable thinking mode
+    - **Vision:** Full multi-modal support
+    - **Best Use:** High-volume, cost-sensitive scenarios
+    - **Availability:** General availability
+  </Accordion>
+</AccordionGroup>
+
+## Configuration
+
+### 1. Get an API Key
+
+<Steps>
+  <Step title="Access Google AI Studio">
+    Visit [Google AI Studio](https://makersuite.google.com/app/apikey).
+  </Step>
+  
+  <Step title="Create API Key">
+    Click **Get API Key** or **Create API Key**.
+  </Step>
+  
+  <Step title="Copy Key">
+    Copy the generated API key immediately (you can view it again later if needed).
+  </Step>
+  
+  <Step title="(Optional) Set Up Billing">
+    Free tier available with generous limits. For higher usage, enable billing in Google Cloud Console.
+  </Step>
+</Steps>
+
+<Note>
+  Google AI Studio provides a **free tier** with reasonable quotas, making it excellent for getting started with STRIDE GPT.
+</Note>
+
+### 2. Configure in STRIDE GPT
+
+#### Option A: UI Configuration
+
+1. Open STRIDE GPT in your browser
+2. In the sidebar, select **Google AI API** from the model provider dropdown
+3. Enter your API key in the **Google AI API key** field
+4. Select your preferred model (e.g., `gemini-3-pro-preview`)
+5. (Optional) Adjust the **Maximum token limit** in Advanced Settings (up to 1M)
+
+#### Option B: Environment Variables
+
+Create or edit `.env` in the STRIDE GPT root directory:
+
+```bash
+# Google AI Configuration
+GOOGLE_API_KEY=AIza...
+```
+
+The key will be automatically loaded on startup.
+
+### 3. Advanced Configuration
+
+<AccordionGroup>
+  <Accordion title="Thinking Mode (Gemini 2.5+)" icon="brain">
+    Gemini 2.5 and 3 models support configurable thinking:
+    
+    - **Auto-enabled:** Gemini 3 models have thinking built-in
+    - **Configurable:** Gemini 2.5 models use `thinking_budget` parameter
+    - **Budget:** 1024 thinking tokens (configured by STRIDE GPT)
+    - **Behavior:** Similar to GPT-5 and Claude Extended Thinking
+    
+    Thinking mode is automatically enabled in STRIDE GPT for supported models.
+  </Accordion>
+  
+  <Accordion title="Safety Settings" icon="shield">
+    STRIDE GPT configures safety settings to allow security content:
+    
+    - **Dangerous Content:** BLOCK_NONE
+    - **Hate Speech:** BLOCK_NONE
+    - **Harassment:** BLOCK_NONE
+    - **Sexually Explicit:** BLOCK_NONE
+    
+    This is necessary for threat modeling (which discusses attack scenarios). Content is still subject to Google's Terms of Service.
+  </Accordion>
+</AccordionGroup>
+
+## Features
+
+### Massive Context Windows
+
+Gemini's 1M token context enables:
+
+- **Complete repository analysis:** Process entire large codebases (100K+ LOC)
+- **Extensive documentation:** Include full architecture docs, API specs, security policies
+- **Multi-file analysis:** Simultaneously analyze dozens of source files
+- **Comprehensive threat models:** Maintain context across complex multi-component systems
+
+**Token Management:**
+- Default: 200K tokens (recommended for most cases)
+- Large repos: 400K-600K tokens
+- Maximum: 1M tokens (rare, for massive codebases)
+- Adjust in **Advanced Settings** sidebar
+
+### Vision / Multi-Modal Analysis
+
+All Gemini models support image analysis:
+
+<Steps>
+  <Step title="Upload Architecture Diagram">
+    In the **Threat Model** tab, use the file uploader to select an image (JPG, PNG).
+  </Step>
+  
+  <Step title="Automatic Analysis">
+    Gemini analyzes the diagram and extracts:
+    - Components, services, and data stores
+    - Network flows and trust boundaries
+    - Technologies, protocols, and integrations
+  </Step>
+  
+  <Step title="Enhanced Threat Model">
+    The visual analysis is incorporated into your threat model generation.
+  </Step>
+</Steps>
+
+### Built-In Thinking
+
+Gemini 2.5+ and Gemini 3 models include reasoning capabilities:
+
+- **Gemini 3:** Thinking is always enabled (preview feature)
+- **Gemini 2.5:** Configurable thinking budget (1024 tokens)
+- **Transparency:** Thinking content can be viewed in session state (if exposed)
+- **Performance:** Adds latency but improves analytical depth
+
+<Note>
+  Thinking content is stored in session state but not displayed in the UI by default. Check `st.session_state['last_thinking_content']` for debugging.
+</Note>
+
+### Model Selection Guidance
+
+<CardGroup cols={2}>
+  <Card title="For Most Users" icon="circle-check">
+    **gemini-2.5-flash**
+    
+    Best balance of speed and quality
+  </Card>
+  <Card title="Maximum Quality" icon="trophy">
+    **gemini-3-pro-preview**
+    
+    Highest capability (preview access)
+  </Card>
+  <Card title="Speed & Cost" icon="gauge-high">
+    **gemini-2.5-flash-lite**
+    
+    Fastest, most cost-effective
+  </Card>
+  <Card title="Large Codebases" icon="database">
+    **Any Gemini model + 1M context**
+    
+    Unique ability to process massive repos
+  </Card>
+</CardGroup>
+
+## Pricing Considerations
+
+<Note>
+  Current pricing (as of March 2026):
+  
+  **Free Tier:**
+  - 15 requests per minute
+  - 1 million tokens per minute
+  - 1,500 requests per day
+  
+  **Paid Tier (approximate):**
+  - **Gemini 3 Pro:** ~$2.50/1M input, ~$10/1M output tokens
+  - **Gemini 3 Flash:** ~$0.075/1M input, ~$0.30/1M output tokens
+  - **Gemini 2.5 Pro:** ~$1.25/1M input, ~$5/1M output tokens
+  - **Gemini 2.5 Flash:** ~$0.075/1M input, ~$0.30/1M output tokens
+  - **Gemini 2.5 Flash Lite:** ~$0.04/1M input, ~$0.15/1M output tokens
+  
+  Check [Google AI Pricing](https://ai.google.dev/pricing) for current rates.
+</Note>
+
+**Cost Optimization Tips:**
+
+1. **Start with free tier** - generous limits for development
+2. Use **Flash** models for most scenarios (excellent quality/cost ratio)
+3. Use **Flash Lite** for high-volume processing
+4. Reserve **Pro** models for critical/complex systems
+5. Leverage 1M context to avoid multiple API calls
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Error: Invalid API Key" icon="key">
+    **Causes:**
+    - Key copied incorrectly
+    - Key not enabled for Gemini API
+    - API not enabled in Google Cloud project
+    
+    **Solution:**
+    - Regenerate key from [AI Studio](https://makersuite.google.com/app/apikey)
+    - Ensure API is enabled in Google Cloud Console
+  </Accordion>
+  
+  <Accordion title="Error: Rate Limit Exceeded" icon="clock">
+    **Causes:**
+    - Free tier limits reached (15 RPM, 1,500 RPD)
+    - Paid tier quota exceeded
+    
+    **Solution:**
+    - Wait 60 seconds and retry
+    - Enable billing in Google Cloud Console
+    - Request quota increase if needed
+  </Accordion>
+  
+  <Accordion title="Safety Filter Blocking Content" icon="shield-exclamation">
+    **Causes:**
+    - Gemini safety filters triggered by threat modeling content
+    
+    **Solution:**
+    - STRIDE GPT sets `BLOCK_NONE` for security categories
+    - Rephrase descriptions to avoid trigger words
+    - Use less explicit attack scenarios
+    - If persists, try a different model provider
+  </Accordion>
+  
+  <Accordion title="JSON Parsing Errors" icon="code">
+    **Causes:**
+    - Gemini sometimes returns markdown-wrapped JSON
+    - Incomplete responses
+    
+    **Solution:**
+    - STRIDE GPT auto-cleans markdown (```json blocks)
+    - Retry the request (probabilistic output)
+    - Check for safety filter blocks in error message
+  </Accordion>
+  
+  <Accordion title="Slow Generation" icon="hourglass">
+    **Causes:**
+    - Thinking mode adds latency
+    - Very large context (near 1M tokens)
+    - API load
+    
+    **Solution:**
+    - Switch to **Flash Lite** for speed
+    - Reduce token limit if not needed
+    - Consider Groq for ultra-fast inference
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="API Key Management" icon="shield">
+    - Store keys in `.env` file (add to `.gitignore`)
+    - Use separate keys for dev/prod
+    - Enable API restrictions in Google Cloud Console
+    - Monitor usage in AI Studio dashboard
+    - Set up billing alerts if using paid tier
+  </Accordion>
+  
+  <Accordion title="Model Selection Strategy" icon="sitemap">
+    **Development Phase:**
+    - Use **Flash Lite** on free tier for rapid testing
+    - Lower token limits initially
+    
+    **Production Threat Models:**
+    - Use **Flash** for most applications
+    - Use **Pro** for critical/complex systems
+    - Use **Gemini 3** for cutting-edge capability (preview)
+  </Accordion>
+  
+  <Accordion title="Context Window Optimization" icon="database">
+    **When to use large contexts:**
+    - Monolithic codebases (100K+ LOC)
+    - Microservices architectures (analyze all services together)
+    - Complete documentation analysis
+    
+    **When to use smaller contexts:**
+    - Simple applications (under 10K LOC)
+    - Focused threat modeling (single component)
+    - Cost optimization
+    
+    **Tips:**
+    - Start with 200K (sufficient for most apps)
+    - Increase incrementally if you hit truncation
+    - Monitor token usage to avoid waste
+  </Accordion>
+  
+  <Accordion title="Free Tier Best Practices" icon="coins">
+    - Stay under 15 requests/minute (batch operations)
+    - Use Flash Lite to maximize free tier value
+    - Cache results locally to avoid re-analysis
+    - Consider paid tier for production workloads
+  </Accordion>
+</AccordionGroup>
+
+## Comparison with Other Providers
+
+<CardGroup cols={2}>
+  <Card title="vs OpenAI" icon="scale-balanced">
+    **Gemini strengths:**
+    - Larger context (1M vs 400K/1M)
+    - Lower cost (Flash models)
+    - Free tier available
+    
+    **OpenAI strengths:**
+    - Better JSON consistency
+    - More predictable output
+    - GPT-5 reasoning (vs Gemini thinking)
+  </Card>
+  <Card title="vs Anthropic" icon="scale-balanced">
+    **Gemini strengths:**
+    - 5x larger context (1M vs 200K)
+    - Lower cost
+    - Free tier
+    
+    **Anthropic strengths:**
+    - Deeper analytical reasoning
+    - Better instruction following
+    - More reliable JSON output
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Analyze Large Repositories"
+    icon="github"
+    href="/advanced/github-analysis"
+  >
+    Use 1M context for comprehensive repo scanning
+  </Card>
+  <Card
+    title="Compare Providers"
+    icon="globe"
+    href="/providers/overview"
+  >
+    See how Gemini compares to other options
+  </Card>
+</CardGroup>

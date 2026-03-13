@@ -1,0 +1,245 @@
+---
+title: 'Threat Modeling'
+description: 'Generate comprehensive STRIDE-based threat models for your applications'
+icon: 'shield-halved'
+---
+
+## Overview
+
+STRIDE GPT's threat modeling feature uses AI to analyze your application description and generate a comprehensive list of security threats categorized using the STRIDE methodology. The system supports traditional applications, Generative AI applications, and Agentic AI applications with specialized threat detection for each type.
+
+## STRIDE Categories
+
+The threat model identifies threats across six categories:
+
+- **Spoofing**: Identity theft and impersonation attacks
+- **Tampering**: Data or code modification attacks
+- **Repudiation**: Denial of actions without audit trails
+- **Information Disclosure**: Unauthorized data access or leakage
+- **Denial of Service**: Resource exhaustion and availability attacks
+- **Elevation of Privilege**: Unauthorized permission escalation
+
+## Application Types
+
+### Traditional Applications
+
+For standard web and software applications, the threat model focuses on:
+- Authentication and authorization vulnerabilities
+- Data protection and encryption issues
+- Network security concerns
+- Access control weaknesses
+
+### Generative AI Applications
+
+For LLM-powered applications, additional threats are analyzed based on **OWASP Top 10 for LLM Applications 2025**:
+
+<AccordionGroup>
+  <Accordion title="LLM01 - Prompt Injection" icon="message-code">
+    Attacks where malicious inputs override system prompts or instructions, hijacking model behavior.
+  </Accordion>
+  <Accordion title="LLM02 - Sensitive Information Disclosure" icon="eye-slash">
+    Leakage of training data, PII, credentials, or proprietary information in model outputs.
+  </Accordion>
+  <Accordion title="LLM03 - Supply Chain" icon="truck">
+    Compromised models, plugins, or dependencies introducing backdoors or malicious capabilities.
+  </Accordion>
+  <Accordion title="LLM04 - Data and Model Poisoning" icon="biohazard">
+    Malicious modification of training data, fine-tuning data, or embeddings affecting model behavior.
+  </Accordion>
+  <Accordion title="LLM05 - Improper Output Handling" icon="code">
+    LLM outputs passed to downstream systems without validation enabling injection attacks.
+  </Accordion>
+  <Accordion title="LLM06 - Excessive Agency" icon="robot">
+    LLM granted excessive permissions or autonomy to perform dangerous actions.
+  </Accordion>
+  <Accordion title="LLM07 - System Prompt Leakage" icon="lock-open">
+    Extraction of system prompts revealing confidential business logic or embedded secrets.
+  </Accordion>
+  <Accordion title="LLM08 - Vector and Embedding Weaknesses" icon="database">
+    Manipulation of RAG data or embeddings to alter retrieval results.
+  </Accordion>
+  <Accordion title="LLM09 - Misinformation" icon="circle-exclamation">
+    LLM generates false information that users act upon with difficulty attributing accountability.
+  </Accordion>
+  <Accordion title="LLM10 - Unbounded Consumption" icon="gauge-high">
+    Resource exhaustion through expensive queries, long contexts, or repeated requests.
+  </Accordion>
+</AccordionGroup>
+
+### Agentic AI Applications
+
+For autonomous agent systems, threat modeling includes **OWASP Top 10 for Agentic Applications (ASI01-ASI10)**:
+
+<CardGroup cols={2}>
+  <Card title="ASI01 - Agent Goal Hijack" icon="bullseye">
+    Adversarial inputs redirecting agent objectives through prompt injection or poisoned documents.
+  </Card>
+  <Card title="ASI02 - Tool Misuse" icon="wrench">
+    Over-privileged tools executing destructive commands with unvalidated inputs.
+  </Card>
+  <Card title="ASI03 - Identity/Privilege Abuse" icon="id-badge">
+    Cached credential misuse and confused deputy attacks exploiting delegated permissions.
+  </Card>
+  <Card title="ASI04 - Supply Chain" icon="link">
+    Compromised MCP servers, plugins, or tool providers injecting malicious responses.
+  </Card>
+  <Card title="ASI05 - Code Execution" icon="terminal">
+    Unsafe eval/exec of generated code, shell injection, and sandbox escape vulnerabilities.
+  </Card>
+  <Card title="ASI06 - Memory Poisoning" icon="memory">
+    RAG poisoning, corrupted agent memory, and cross-session contamination.
+  </Card>
+  <Card title="ASI07 - Inter-Agent Communication" icon="network-wired">
+    Spoofed agent identities and message tampering in multi-agent systems.
+  </Card>
+  <Card title="ASI08 - Cascading Failures" icon="circle-nodes">
+    Error propagation across agent chains causing system-wide outages.
+  </Card>
+  <Card title="ASI09 - Human-Agent Trust" icon="handshake">
+    Agent actions circumventing audit trails by exploiting user over-trust.
+  </Card>
+  <Card title="ASI10 - Rogue Agents" icon="user-secret">
+    Agents persisting beyond lifecycle, impersonating others, or resisting shutdown.
+  </Card>
+</CardGroup>
+
+## Architectural Pattern Detection
+
+For agentic applications, the system automatically detects architectural patterns and includes specific threats:
+
+<Tabs>
+  <Tab title="RAG/Retrieval">
+    - Vector store poisoning (malicious documents injected)
+    - Embedding manipulation for adversarial retrieval
+    - Cross-tenant data leakage in multi-tenant RAG
+    - Stale or poisoned index exploitation
+  </Tab>
+  <Tab title="Multi-Agent">
+    - Agent impersonation with spoofed credentials
+    - Inter-agent message tampering
+    - Malicious agent injection into ecosystem
+    - Cascading failure propagation
+  </Tab>
+  <Tab title="Code Execution">
+    - Sandbox escape and container breakout
+    - Resource exhaustion (fork bombs, infinite loops)
+    - Filesystem/network access beyond scope
+    - Malicious dependency installation
+  </Tab>
+  <Tab title="Tool/Plugin">
+    - Malicious tool provider returning poisoned data
+    - Tool impersonation attacks
+    - Supply chain attacks via compromised tools
+    - Confused deputy tool misuse
+  </Tab>
+  <Tab title="Persistent Memory">
+    - Memory poisoning affecting future behavior
+    - Cross-session data leakage
+    - Memory extraction attacks
+    - State manipulation altering agent goals
+  </Tab>
+</Tabs>
+
+## Threat Model Output
+
+The generated threat model is presented as a structured table:
+
+### Standard Applications
+
+| Threat Type | Scenario | Potential Impact |
+|-------------|----------|------------------|
+| Spoofing | Attacker creates fake OAuth2 provider | Users unknowingly provide credentials to malicious service |
+| Tampering | Unvalidated user input modifies database | Data corruption or injection attacks |
+| Repudiation | No audit logging for critical actions | Difficult to trace malicious activity |
+
+### Generative AI Applications
+
+Adds OWASP LLM codes:
+
+| Threat Type | Scenario | Potential Impact | OWASP LLM |
+|-------------|----------|------------------|------------|
+| Tampering | Malicious instructions in uploaded documents manipulate LLM | Misleading outputs or data exfiltration | LLM01 |
+| Information Disclosure | LLM reveals PII from training data | Privacy breach | LLM02 |
+| Elevation of Privilege | LLM output with SQL injection passed unsanitized | Database compromise | LLM05 |
+
+### Agentic AI Applications
+
+Includes both OWASP LLM and OWASP ASI codes:
+
+| Threat Type | Scenario | Potential Impact | OWASP LLM | OWASP ASI |
+|-------------|----------|------------------|-----------|------------|
+| Spoofing | Poisoned document causes agent to impersonate service | Fraudulent communications leading to credential theft | LLM01 | ASI01 |
+| Elevation of Privilege | Agent's code execution lacks sandboxing | Complete system compromise and lateral movement | LLM05 | ASI05 |
+| Tampering | RAG content poisoning corrupts agent memory | Cross-session attacks affecting all users | - | ASI06 |
+
+## Improvement Suggestions
+
+Each threat model includes actionable suggestions for providing more context in the next iteration:
+
+<Note>
+  **Example Suggestions:**
+  - Provide details about agent memory persistence and protection mechanisms
+  - Describe validation mechanisms for external tool responses
+  - Clarify boundaries between agent actions and human-required approvals
+  - Detail sandboxing mechanisms for code execution capabilities
+</Note>
+
+## Using the Feature
+
+<Steps>
+  <Step title="Select Application Type">
+    Choose from Traditional, Generative AI, or Agentic AI application types.
+  </Step>
+  <Step title="Provide Application Details">
+    Enter a detailed description including:
+    - Technologies and frameworks used
+    - Authentication and authorization methods
+    - Data storage and handling
+    - External integrations and APIs
+    - For AI apps: model details, RAG systems, tools, memory
+  </Step>
+  <Step title="Configure Settings">
+    Specify:
+    - Authentication methods (OAuth2, SSO, API keys, etc.)
+    - Internet-facing status (Yes/No)
+    - Sensitive data handling (PII, credentials, financial data)
+  </Step>
+  <Step title="Generate Threat Model">
+    Click "Generate Threat Model" and wait for analysis to complete. The AI will:
+    - Detect architectural patterns (for agentic apps)
+    - Identify threats across all STRIDE categories
+    - Map threats to OWASP codes (for AI apps)
+    - Provide improvement suggestions
+  </Step>
+  <Step title="Review and Iterate">
+    Review the generated threats and use the improvement suggestions to refine your application description for more comprehensive analysis.
+  </Step>
+</Steps>
+
+## Source Code Reference
+
+The threat modeling functionality is implemented in `threat_model.py`:
+
+- **`create_threat_model_prompt()`** (lines 236-427): Constructs prompts with application-specific threat categories
+- **`create_llm_stride_prompt_section()`** (lines 68-121): Maps OWASP LLM risks to STRIDE categories
+- **`create_agentic_stride_prompt_section()`** (lines 124-232): Includes ASI risks and architectural pattern detection
+- **`json_to_markdown()`** (lines 17-65): Converts threat model JSON to formatted Markdown tables
+
+## Best Practices
+
+<Warning>
+  The threat models are not 100% accurate. LLMs can hallucinate or miss threats. Always:
+  - Use output as a starting point, not the final threat model
+  - Have security experts review the results
+  - Iterate with more detailed descriptions for better accuracy
+  - Validate threats against your actual architecture
+</Warning>
+
+<Tip>
+  **For best results:**
+  - Provide specific framework versions (e.g., "React 18 with Next.js 14")
+  - Describe data flows between components
+  - Mention existing security controls
+  - For AI apps: specify model provider, RAG architecture, tool ecosystem
+  - For agentic apps: detail memory systems, multi-agent topology, sandboxing
+</Tip>

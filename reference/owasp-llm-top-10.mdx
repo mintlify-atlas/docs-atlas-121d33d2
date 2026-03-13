@@ -1,0 +1,344 @@
+---
+title: 'OWASP LLM Top 10 Integration'
+description: 'LLM-specific threat categories mapped to STRIDE methodology'
+---
+
+## Overview
+
+STRIDE GPT integrates the **OWASP Top 10 for LLM Applications 2025** (LLM01-LLM10) into traditional STRIDE threat modeling. This integration ensures comprehensive coverage of both conventional application security threats and LLM-specific vulnerabilities.
+
+## STRIDE Mapping
+
+Each OWASP LLM threat is mapped to one or more STRIDE categories, enabling security teams to analyze threats using familiar frameworks while addressing LLM-specific risks.
+
+<AccordionGroup>
+  <Accordion title="Spoofing" icon="mask">
+    ### Traditional Threats
+    - Identity spoofing
+    - Credential theft
+
+    ### LLM-Specific Threats
+
+    **LLM01 - Prompt Injection**
+    
+    Attacker crafts inputs that override system prompts or instructions, making the LLM impersonate other entities or bypass intended behavior.
+
+    **LLM07 - System Prompt Leakage**
+    
+    Extraction of system prompts reveals intended identity/behavior, enabling more targeted spoofing attacks.
+  </Accordion>
+
+  <Accordion title="Tampering" icon="wrench">
+    ### Traditional Threats
+    - Data modification
+    - Code injection
+
+    ### LLM-Specific Threats
+
+    **LLM01 - Prompt Injection**
+    
+    Direct or indirect injection that manipulates LLM behavior or outputs.
+
+    **LLM04 - Data and Model Poisoning**
+    
+    Malicious modification of training data, fine-tuning data, or embeddings.
+
+    **LLM08 - Vector and Embedding Weaknesses**
+    
+    Manipulation of RAG data or embeddings to alter retrieval results.
+  </Accordion>
+
+  <Accordion title="Repudiation" icon="ban">
+    ### Traditional Threats
+    - Denial of actions
+    - Log manipulation
+
+    ### LLM-Specific Threats
+
+    **LLM09 - Misinformation**
+    
+    LLM generates false information that users act upon; difficult to attribute accountability.
+
+    **Audit Trail Gaps**
+    
+    Lack of audit trails for LLM decision-making and content generation.
+  </Accordion>
+
+  <Accordion title="Information Disclosure" icon="eye">
+    ### Traditional Threats
+    - Data leaks
+    - Unauthorized access
+
+    ### LLM-Specific Threats
+
+    **LLM02 - Sensitive Information Disclosure**
+    
+    LLM reveals training data, PII, credentials, or proprietary information.
+
+    **LLM07 - System Prompt Leakage**
+    
+    Exposure of confidential system instructions, business logic, or secrets embedded in prompts.
+
+    **LLM08 - Vector and Embedding Weaknesses**
+    
+    Information leakage through embeddings or cross-tenant RAG data.
+  </Accordion>
+
+  <Accordion title="Denial of Service" icon="circle-exclamation">
+    ### Traditional Threats
+    - Resource exhaustion
+    - Service disruption
+
+    ### LLM-Specific Threats
+
+    **LLM10 - Unbounded Consumption**
+    
+    Resource exhaustion through expensive queries, long contexts, or repeated requests.
+
+    **LLM04 - Data and Model Poisoning**
+    
+    Model performance degradation through poisoned training data.
+  </Accordion>
+
+  <Accordion title="Elevation of Privilege" icon="arrow-up">
+    ### Traditional Threats
+    - Privilege escalation
+    - Unauthorized access
+
+    ### LLM-Specific Threats
+
+    **LLM05 - Improper Output Handling**
+    
+    LLM output passed to downstream systems without validation enables command injection, XSS, SSRF.
+
+    **LLM06 - Excessive Agency**
+    
+    LLM granted excessive permissions or autonomy to perform actions.
+
+    **LLM03 - Supply Chain**
+    
+    Compromised models, plugins, or dependencies introduce backdoors or malicious capabilities.
+  </Accordion>
+</AccordionGroup>
+
+## Critical LLM Risks
+
+When analyzing Generative AI applications, STRIDE GPT evaluates the following critical risks:
+
+### LLM01 - Prompt Injection
+
+**Risk Question:** Can users or external content manipulate the LLM's behavior through crafted inputs?
+
+**STRIDE Mapping:** Spoofing, Tampering
+
+Prompt injection attacks occur when malicious instructions are embedded in user inputs or external content, causing the LLM to deviate from its intended behavior. This can result in:
+- Bypassing safety guardrails
+- Extracting sensitive information
+- Manipulating outputs to serve attacker goals
+- Impersonating other users or systems
+
+---
+
+### LLM02 - Sensitive Information Disclosure
+
+**Risk Question:** Could the LLM leak training data, PII, or secrets in its responses?
+
+**STRIDE Mapping:** Information Disclosure
+
+LLMs may inadvertently reveal sensitive information through:
+- Memorized training data
+- PII from fine-tuning datasets
+- API keys or credentials in system prompts
+- Proprietary business logic
+- User data from previous conversations
+
+---
+
+### LLM03 - Supply Chain
+
+**Risk Question:** Are models, plugins, and dependencies from trusted sources with integrity verification?
+
+**STRIDE Mapping:** Elevation of Privilege
+
+Supply chain vulnerabilities arise from:
+- Compromised base models from untrusted sources
+- Malicious plugins or extensions
+- Backdoored dependencies in the LLM stack
+- Unverified model updates or patches
+
+---
+
+### LLM04 - Data and Model Poisoning
+
+**Risk Question:** Could training data, fine-tuning data, or RAG content be poisoned?
+
+**STRIDE Mapping:** Tampering, Denial of Service
+
+Poisoning attacks target the data used by LLMs:
+- **Training Data Poisoning:** Malicious examples in pre-training datasets
+- **Fine-tuning Poisoning:** Corrupted data in domain-specific training
+- **RAG Poisoning:** Injecting malicious documents into knowledge bases
+- **Embedding Manipulation:** Adversarial content designed to surface in retrieval
+
+---
+
+### LLM05 - Improper Output Handling
+
+**Risk Question:** Is LLM output validated and sanitized before use in downstream systems?
+
+**STRIDE Mapping:** Elevation of Privilege
+
+LLM outputs may contain malicious payloads when passed unsanitized to:
+- **Command Interpreters:** Shell command injection
+- **SQL Databases:** SQL injection
+- **Web Browsers:** Cross-site scripting (XSS)
+- **APIs:** Server-side request forgery (SSRF)
+- **File Systems:** Path traversal attacks
+
+---
+
+### LLM06 - Excessive Agency
+
+**Risk Question:** Does the LLM have appropriate limits on its actions and permissions?
+
+**STRIDE Mapping:** Elevation of Privilege
+
+Excessive agency occurs when LLMs are granted:
+- Overly broad permissions to external systems
+- Unrestricted tool or function access
+- Ability to perform destructive operations
+- Autonomy without human approval for critical actions
+
+---
+
+### LLM07 - System Prompt Leakage
+
+**Risk Question:** Could system prompts containing secrets or logic be extracted?
+
+**STRIDE Mapping:** Spoofing, Information Disclosure
+
+System prompt leakage exposes:
+- Confidential instructions
+- Business logic and decision trees
+- API keys or credentials embedded in prompts
+- Security controls and guardrails
+- Proprietary methodologies
+
+---
+
+### LLM08 - Vector and Embedding Weaknesses
+
+**Risk Question:** Are embeddings and RAG systems protected from manipulation and leakage?
+
+**STRIDE Mapping:** Tampering, Information Disclosure
+
+Vector and embedding vulnerabilities include:
+- **Cross-Tenant Leakage:** RAG retrieval exposing other users' data
+- **Embedding Inversion:** Reconstructing original data from embeddings
+- **Adversarial Documents:** Content optimized to surface in irrelevant queries
+- **Index Poisoning:** Malicious entries corrupting vector stores
+
+---
+
+### LLM09 - Misinformation
+
+**Risk Question:** Could LLM hallucinations or false outputs cause harm if trusted?
+
+**STRIDE Mapping:** Repudiation
+
+Misinformation risks arise when:
+- Users trust fabricated information as fact
+- LLM generates plausible but incorrect technical guidance
+- Business decisions are based on hallucinated data
+- Accountability for harmful advice cannot be established
+
+---
+
+### LLM10 - Unbounded Consumption
+
+**Risk Question:** Are there limits on resource consumption to prevent DoS and cost overruns?
+
+**STRIDE Mapping:** Denial of Service
+
+Unbounded consumption manifests as:
+- **Token Exhaustion:** Extremely long prompts or responses
+- **Rate Limit Abuse:** Repeated expensive queries
+- **Context Stuffing:** Maximizing context window to increase costs
+- **Inference Loops:** Circular reasoning causing repeated API calls
+
+## Threat Detection
+
+STRIDE GPT automatically includes OWASP LLM threats when the application type is set to:
+- **Generative AI application** (LLM01-LLM10 only)
+- **Agentic AI application** (LLM01-LLM10 + ASI01-ASI10)
+
+For each threat identified, the output includes:
+- **Threat Type:** STRIDE category
+- **Scenario:** Specific attack scenario
+- **Potential Impact:** Business and security consequences
+- **OWASP_LLM:** Mapped LLM risk code (e.g., "LLM01", "LLM07")
+
+## Example Threat Model Output
+
+```json
+{
+  "threat_model": [
+    {
+      "Threat Type": "Tampering",
+      "Scenario": "An attacker injects malicious instructions through user-uploaded documents that are processed by the RAG system, causing the LLM to provide misleading financial advice.",
+      "Potential Impact": "Users make poor decisions based on manipulated LLM outputs, leading to financial losses.",
+      "OWASP_LLM": "LLM01"
+    },
+    {
+      "Threat Type": "Information Disclosure",
+      "Scenario": "The LLM inadvertently reveals PII from its training data when users ask questions similar to training examples.",
+      "Potential Impact": "Privacy breach exposing customer personal information.",
+      "OWASP_LLM": "LLM02"
+    },
+    {
+      "Threat Type": "Elevation of Privilege",
+      "Scenario": "LLM output containing user-controlled content is passed to a SQL query without sanitization, enabling SQL injection.",
+      "Potential Impact": "Database compromise and unauthorized data access.",
+      "OWASP_LLM": "LLM05"
+    }
+  ],
+  "improvement_suggestions": [
+    "Describe how user inputs are validated before being sent to the LLM.",
+    "Clarify what sensitive data the LLM has access to via RAG or fine-tuning.",
+    "Detail how LLM outputs are sanitized before use in downstream systems.",
+    "Specify rate limiting and cost controls for LLM API usage."
+  ]
+}
+```
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Input Validation" icon="filter">
+    Sanitize and validate all user inputs before passing to the LLM to prevent prompt injection.
+  </Card>
+  <Card title="Output Sanitization" icon="shield-check">
+    Treat LLM outputs as untrusted data; validate and escape before using in downstream systems.
+  </Card>
+  <Card title="Least Privilege" icon="lock">
+    Grant LLMs minimal permissions required for their intended functionality.
+  </Card>
+  <Card title="Monitoring & Logging" icon="chart-line">
+    Log all LLM interactions, decisions, and outputs for audit and accountability.
+  </Card>
+</CardGroup>
+
+## Related Resources
+
+<Card title="OWASP Agentic AI Top 10" icon="robot" href="/reference/owasp-agentic-top-10">
+  Learn about agentic-specific threats (ASI01-ASI10) for autonomous AI systems
+</Card>
+
+<Card title="Threat Model Generation" icon="brain" href="/features/threat-modeling">
+  See how STRIDE GPT generates comprehensive threat models
+</Card>
+
+<Card title="External Resources" icon="link">
+  - [OWASP LLM Top 10 Official Documentation](https://genai.owasp.org/llm-top-10/)
+  - [OWASP AI Security and Privacy Guide](https://owasp.org/www-project-ai-security-and-privacy-guide/)
+</Card>

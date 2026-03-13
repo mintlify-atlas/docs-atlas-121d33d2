@@ -1,0 +1,1069 @@
+---
+title: 'Enterprise Deployment'
+description: 'Production deployment patterns, organizational customization, and scaling STRIDE GPT for enterprise use'
+icon: 'building'
+---
+
+## Overview
+
+This guide covers enterprise deployment patterns for STRIDE GPT, including Kubernetes deployment, organizational customization, and best practices for scaling threat modeling across your organization.
+
+## Deployment Options
+
+<CardGroup cols={2}>
+  <Card title="Internal Server" icon="server">
+    **Best for:** 5-10 users
+    
+    - Single server deployment
+    - Reverse proxy + SSO
+    - Manual scaling
+    - Basic monitoring
+  </Card>
+
+  <Card title="Docker" icon="docker">
+    **Best for:** 10-50 users
+    
+    - Containerized deployment
+    - Easy updates
+    - Resource limits
+    - Health checks
+  </Card>
+
+  <Card title="Kubernetes" icon="dharmachakra">
+    **Best for:** 50+ users
+    
+    - Auto-scaling
+    - High availability
+    - Load balancing
+    - Enterprise-grade monitoring
+  </Card>
+
+  <Card title="Cloud Platform" icon="cloud">
+    **Best for:** Variable load
+    
+    - Managed infrastructure
+    - Auto-scaling
+    - Integrated security
+    - Pay-per-use pricing
+  </Card>
+</CardGroup>
+
+## Kubernetes Deployment
+
+### Prerequisites
+
+- Kubernetes cluster (1.19+)
+- kubectl configured
+- Container registry access
+- Secrets management solution
+
+### Basic Kubernetes Manifests
+
+<Tabs>
+  <Tab title="Deployment">
+    ```yaml deployment.yaml
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: stride-gpt
+      namespace: security-tools
+      labels:
+        app: stride-gpt
+        version: v1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: stride-gpt
+      template:
+        metadata:
+          labels:
+            app: stride-gpt
+            version: v1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            fsGroup: 1000
+          
+          containers:
+          - name: stride-gpt
+            image: your-registry/stride-gpt:latest
+            imagePullPolicy: Always
+            
+            ports:
+            - containerPort: 8501
+              name: http
+              protocol: TCP
+            
+            env:
+            - name: STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION
+              value: "true"
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stride-gpt-secrets
+                  key: openai-api-key
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stride-gpt-secrets
+                  key: anthropic-api-key
+            
+            resources:
+              requests:
+                memory: "512Mi"
+                cpu: "500m"
+              limits:
+                memory: "2Gi"
+                cpu: "2000m"
+            
+            livenessProbe:
+              httpGet:
+                path: /_stcore/health
+                port: 8501
+              initialDelaySeconds: 30
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+            
+            readinessProbe:
+              httpGet:
+                path: /_stcore/health
+                port: 8501
+              initialDelaySeconds: 10
+              periodSeconds: 5
+              timeoutSeconds: 3
+              failureThreshold: 3
+            
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              readOnlyRootFilesystem: false  # Streamlit needs write access
+    ```
+  </Tab>
+
+  <Tab title="Service">
+    ```yaml service.yaml
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: stride-gpt
+      namespace: security-tools
+      labels:
+        app: stride-gpt
+    spec:
+      type: ClusterIP
+      selector:
+        app: stride-gpt
+      ports:
+      - port: 80
+        targetPort: 8501
+        protocol: TCP
+        name: http
+      sessionAffinity: ClientIP  # Important for Streamlit
+      sessionAffinityConfig:
+        clientIP:
+          timeoutSeconds: 3600
+    ```
+  </Tab>
+
+  <Tab title="Ingress">
+    ```yaml ingress.yaml
+    apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: stride-gpt
+      namespace: security-tools
+      annotations:
+        cert-manager.io/cluster-issuer: "letsencrypt-prod"
+        nginx.ingress.kubernetes.io/ssl-redirect: "true"
+        nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+        nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+        nginx.ingress.kubernetes.io/auth-url: "https://oauth2.yourcompany.com/oauth2/auth"
+        nginx.ingress.kubernetes.io/auth-signin: "https://oauth2.yourcompany.com/oauth2/start"
+    spec:
+      ingressClassName: nginx
+      tls:
+      - hosts:
+        - stride-gpt.yourcompany.com
+        secretName: stride-gpt-tls
+      rules:
+      - host: stride-gpt.yourcompany.com
+        http:
+          paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: stride-gpt
+                port:
+                  number: 80
+    ```
+  </Tab>
+
+  <Tab title="Secrets">
+    ```yaml secrets.yaml
+    apiVersion: v1
+    kind: Secret
+    metadata:
+      name: stride-gpt-secrets
+      namespace: security-tools
+    type: Opaque
+    data:
+      # Base64 encoded values
+      # Don't commit actual secrets!
+      openai-api-key: <base64-encoded-key>
+      anthropic-api-key: <base64-encoded-key>
+      google-api-key: <base64-encoded-key>
+    ```
+    
+    **Create secrets securely:**
+    ```bash
+    kubectl create secret generic stride-gpt-secrets \
+      --from-literal=openai-api-key="sk-..." \
+      --from-literal=anthropic-api-key="sk-ant-..." \
+      -n security-tools
+    ```
+  </Tab>
+</Tabs>
+
+### Auto-Scaling
+
+```yaml hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: stride-gpt
+  namespace: security-tools
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: stride-gpt
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 50
+        periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 30
+```
+
+### Deploy to Kubernetes
+
+```bash
+# Create namespace
+kubectl create namespace security-tools
+
+# Create secrets (use your actual keys)
+kubectl create secret generic stride-gpt-secrets \
+  --from-literal=openai-api-key="$OPENAI_API_KEY" \
+  --from-literal=anthropic-api-key="$ANTHROPIC_API_KEY" \
+  -n security-tools
+
+# Apply manifests
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+kubectl apply -f ingress.yaml
+kubectl apply -f hpa.yaml
+
+# Verify deployment
+kubectl get pods -n security-tools
+kubectl get svc -n security-tools
+kubectl get ingress -n security-tools
+```
+
+## Organizational Customization
+
+<Info>
+  The key to enterprise value from STRIDE GPT is injecting your organization's security context into threat models.
+</Info>
+
+### Why Customize?
+
+**Without organizational context:**
+```
+Threat: Database could be compromised
+Mitigation: Implement database encryption
+```
+
+**With organizational context:**
+```
+Threat: Customer PII (Confidential classification) in RDS PostgreSQL 
+could be exposed if encryption at rest is not enabled, violating 
+SOC2 CC6.6 requirements
+
+Mitigation: Enable RDS encryption at rest using AWS KMS (approved 
+control: Data-001), verify VPC isolation per standard architecture, 
+implement database access logging to CloudWatch (Monitor-001), 
+ensure Okta SSO with MFA for admin access (Auth-001)
+```
+
+### What to Include
+
+<CardGroup cols={2}>
+  <Card title="Security Controls" icon="shield">
+    - Authentication systems (Okta, Azure AD)
+    - Encryption standards (TLS 1.3, AES-256)
+    - Network controls (VPN, firewall rules)
+    - Monitoring tools (SIEM, logging)
+  </Card>
+
+  <Card title="Technology Stack" icon="layer-group">
+    - Approved languages (Python 3.9+, Go 1.20+)
+    - Frameworks (React, FastAPI)
+    - Cloud platforms (AWS, Azure, GCP)
+    - Databases (PostgreSQL, MongoDB)
+  </Card>
+
+  <Card title="Compliance" icon="file-contract">
+    - SOC2 Type II
+    - GDPR requirements
+    - PCI-DSS (if applicable)
+    - HIPAA (if applicable)
+    - Industry-specific regulations
+  </Card>
+
+  <Card title="Architecture Patterns" icon="diagram-project">
+    - Three-tier web apps
+    - Microservices patterns
+    - Data flow diagrams
+    - Standard integrations
+  </Card>
+</CardGroup>
+
+### Implementation Approach
+
+<Steps>
+  <Step title="Create Organizational Context">
+    Create a file `org_context.py` with your security standards:
+
+    ```python org_context.py
+    """
+    Organizational security context for STRIDE GPT
+    Version: 1.0
+    Last Updated: 2024-01-15
+    """
+
+    def get_org_context():
+        """Return organizational security context for threat modeling."""
+        return """
+    ## Organizational Security Context
+
+    ### Authentication & Authorization
+    - ALL applications must use Okta SSO with MFA (Control ID: Auth-001)
+    - Service accounts must use certificate-based authentication
+    - API authentication requires API keys with IP allowlisting
+    - Session timeout: 30 minutes for web apps, 8 hours for internal tools
+
+    ### Encryption Standards
+    - Data at rest: AES-256 encryption required for Confidential/Restricted data (Control ID: Data-001)
+    - Data in transit: TLS 1.3 minimum (Control ID: Data-002)
+    - Key management: AWS KMS for cloud, HSM for on-premises
+
+    ### Approved Technology Stack
+    - Languages: Python 3.9+, Go 1.20+, TypeScript 4.9+
+    - Frontend: React 18+, Vue 3+
+    - Backend: FastAPI, Express.js
+    - Databases: PostgreSQL 14+, MongoDB 6+
+    - Cloud: AWS only (no Azure/GCP)
+    - Container runtime: Docker, Kubernetes 1.24+
+
+    ### Network Security
+    - All production apps must run in private VPCs
+    - Internet-facing apps must be behind AWS WAF (Control ID: Net-001)
+    - Database access only through VPN or bastion hosts
+    - No direct internet access from compute instances
+
+    ### Monitoring & Logging
+    - All apps must send logs to CloudWatch (Control ID: Monitor-001)
+    - Security events to SIEM (Splunk)
+    - Application monitoring: DataDog
+    - Alerting: PagerDuty for critical issues
+
+    ### Compliance Requirements
+    - SOC2 Type II: All controls must be auditable
+    - GDPR: Data residency in EU for EU customers
+    - Data retention: 90 days for logs, 7 years for financial data
+
+    ### Data Classification
+    - Public: Marketing materials, public documentation
+    - Internal: Employee data, internal communications
+    - Confidential: Customer PII, business plans
+    - Restricted: Payment data, health information, credentials
+
+    ### Standard Reference Architecture (Web Application)
+    ```
+    Internet → CloudFront (CDN)
+            → ALB (Application Load Balancer)
+            → ECS Fargate (Private subnet)
+            → RDS PostgreSQL (Private subnet, encrypted)
+            → S3 (encrypted at rest)
+    
+    Authentication: Okta SSO
+    WAF: AWS WAF with OWASP Top 10 rules
+    Monitoring: CloudWatch + DataDog
+    Logging: CloudWatch Logs → S3 → Splunk
+    ```
+    """
+
+    def get_context_for_app_type(app_type):
+        """Return context specific to application type."""
+        base = get_org_context()
+        
+        if app_type == "web":
+            return base + """
+    ### Web Application Specific Requirements
+    - OWASP Top 10 mitigations required
+    - Content Security Policy (CSP) headers
+    - Rate limiting on all public endpoints
+    - Input validation using approved libraries
+    """
+        elif app_type == "mobile":
+            return base + """
+    ### Mobile Application Specific Requirements
+    - Certificate pinning required
+    - Biometric authentication where supported
+    - Secure keychain/keystore for credentials
+    - No sensitive data in logs
+    """
+        elif app_type == "api":
+            return base + """
+    ### API Specific Requirements
+    - API Gateway with throttling
+    - API key rotation every 90 days
+    - OAuth 2.0 for third-party integrations
+    - OpenAPI/Swagger documentation required
+    """
+        
+        return base
+    ```
+  </Step>
+
+  <Step title="Modify Threat Model Prompts">
+    Update `threat_model.py` to inject organizational context:
+
+    ```python threat_model.py
+    from org_context import get_org_context
+
+    def create_threat_model_prompt(app_type, app_input):
+        """
+        Create a threat model prompt with organizational context.
+        """
+        org_context = get_org_context()
+        
+        prompt = f"""
+    {org_context}
+
+    ---
+
+    # IMPORTANT Instructions
+
+    You are a cybersecurity expert creating a threat model for the application 
+    described below. 
+
+    **Use the organizational context above to:**
+    1. Reference specific approved security controls by their Control IDs
+    2. Only suggest mitigations using the approved technology stack
+    3. Consider the specific compliance requirements (SOC2, GDPR)
+    4. Apply the appropriate data classification levels
+    5. Flag any technologies not in the approved stack
+    6. Identify gaps where standard controls are missing
+
+    # Application to Analyze
+
+    {app_input}
+
+    # Output Format
+
+    Generate a JSON threat model with this structure:
+    {{
+      "threats": [
+        {{
+          "threat_type": "STRIDE category",
+          "description": "Detailed threat scenario referencing data classification and compliance",
+          "impact": "Business impact including compliance violations",
+          "affected_component": "Component name",
+          "mitigations": [
+            {{
+              "mitigation": "Specific mitigation using approved controls",
+              "control_id": "Control ID from org context (e.g., Auth-001)"
+            }}
+          ]
+        }}
+      ]
+    }}
+    """
+        
+        return prompt
+    ```
+  </Step>
+
+  <Step title="Update Other Modules">
+    Apply the same pattern to:
+    - `mitigations.py` - Ensure mitigations use approved tech stack
+    - `dread.py` - Apply organizational risk scoring criteria
+    - `attack_tree.py` - Reference known attack patterns in your environment
+    - `test_cases.py` - Reference organizational testing standards
+  </Step>
+
+  <Step title="Build Custom Image">
+    ```bash
+    # Build with organizational customizations
+    docker build -t your-registry/stride-gpt:v1.0-org .
+    
+    # Push to your registry
+    docker push your-registry/stride-gpt:v1.0-org
+    
+    # Update Kubernetes deployment
+    kubectl set image deployment/stride-gpt \
+      stride-gpt=your-registry/stride-gpt:v1.0-org \
+      -n security-tools
+    ```
+  </Step>
+
+  <Step title="Test and Validate">
+    ```bash
+    # Generate test threat model
+    # Verify:
+    # ✓ References your approved controls by ID
+    # ✓ Mentions your compliance requirements
+    # ✓ Uses your approved technology stack
+    # ✓ Applies your data classifications
+    # ✓ Follows your reference architectures
+    ```
+  </Step>
+</Steps>
+
+### Maintenance Strategy
+
+<AccordionGroup>
+  <Accordion title="Keep Context Updated">
+    **Quarterly reviews:**
+    - Update security controls as they change
+    - Add newly approved technologies
+    - Update compliance requirements
+    - Refine based on threat model feedback
+
+    **Version control:**
+    ```python
+    # org_context.py
+    VERSION = "1.2.0"
+    LAST_UPDATED = "2024-03-15"
+    CHANGELOG = """
+    1.2.0 - Added AWS WAF requirement for all public apps
+    1.1.0 - Updated encryption standards to TLS 1.3 minimum
+    1.0.0 - Initial organizational context
+    """
+    ```
+  </Accordion>
+
+  <Accordion title="Merge Upstream Updates">
+    ```bash
+    # Add upstream remote
+    git remote add upstream https://github.com/mrwadams/stride-gpt.git
+    
+    # Fetch and merge updates
+    git fetch upstream
+    git merge upstream/main
+    
+    # Resolve conflicts (preserve your org_context.py)
+    git add .
+    git commit -m "Merged upstream updates, preserved customizations"
+    ```
+  </Accordion>
+
+  <Accordion title="Track Metrics">
+    Monitor effectiveness:
+    - Number of threat models generated per month
+    - % of threats referencing organizational controls
+    - Time saved vs manual threat modeling
+    - Security team validation rate
+    - Developer adoption metrics
+  </Accordion>
+</AccordionGroup>
+
+## Authentication & Authorization
+
+### SSO Integration (OAuth2)
+
+<Tabs>
+  <Tab title="Okta">
+    Use OAuth2 Proxy with Okta:
+
+    ```yaml oauth2-proxy.yaml
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: oauth2-proxy
+      namespace: security-tools
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: oauth2-proxy
+      template:
+        metadata:
+          labels:
+            app: oauth2-proxy
+        spec:
+          containers:
+          - name: oauth2-proxy
+            image: quay.io/oauth2-proxy/oauth2-proxy:latest
+            args:
+            - --provider=oidc
+            - --oidc-issuer-url=https://yourcompany.okta.com/oauth2/default
+            - --client-id=$(CLIENT_ID)
+            - --client-secret=$(CLIENT_SECRET)
+            - --cookie-secret=$(COOKIE_SECRET)
+            - --email-domain=yourcompany.com
+            - --upstream=http://stride-gpt.security-tools.svc.cluster.local
+            - --redirect-url=https://stride-gpt.yourcompany.com/oauth2/callback
+            - --cookie-secure=true
+            - --cookie-httponly=true
+            - --cookie-samesite=lax
+            env:
+            - name: CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: oauth2-proxy-secrets
+                  key: client-id
+            - name: CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oauth2-proxy-secrets
+                  key: client-secret
+            - name: COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oauth2-proxy-secrets
+                  key: cookie-secret
+            ports:
+            - containerPort: 4180
+    ```
+  </Tab>
+
+  <Tab title="Azure AD">
+    ```yaml
+    # oauth2-proxy with Azure AD
+    args:
+    - --provider=azure
+    - --azure-tenant=<tenant-id>
+    - --client-id=$(CLIENT_ID)
+    - --client-secret=$(CLIENT_SECRET)
+    - --email-domain=yourcompany.com
+    - --upstream=http://stride-gpt.security-tools.svc.cluster.local
+    - --redirect-url=https://stride-gpt.yourcompany.com/oauth2/callback
+    ```
+  </Tab>
+
+  <Tab title="Google Workspace">
+    ```yaml
+    # oauth2-proxy with Google
+    args:
+    - --provider=google
+    - --client-id=$(CLIENT_ID)
+    - --client-secret=$(CLIENT_SECRET)
+    - --email-domain=yourcompany.com
+    - --upstream=http://stride-gpt.security-tools.svc.cluster.local
+    - --redirect-url=https://stride-gpt.yourcompany.com/oauth2/callback
+    ```
+  </Tab>
+</Tabs>
+
+### Network Policies
+
+Restrict traffic to STRIDE GPT:
+
+```yaml network-policy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: stride-gpt-policy
+  namespace: security-tools
+spec:
+  podSelector:
+    matchLabels:
+      app: stride-gpt
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    ports:
+    - protocol: TCP
+      port: 8501
+  egress:
+  # Allow DNS
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53
+  # Allow HTTPS to LLM providers
+  - to:
+    - podSelector: {}
+    ports:
+    - protocol: TCP
+      port: 443
+```
+
+## Monitoring and Observability
+
+### Prometheus Metrics
+
+```yaml servicemonitor.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: stride-gpt
+  namespace: security-tools
+spec:
+  selector:
+    matchLabels:
+      app: stride-gpt
+  endpoints:
+  - port: http
+    interval: 30s
+    path: /metrics
+```
+
+### Grafana Dashboard
+
+**Key metrics to track:**
+- Request rate
+- Response times
+- Error rates
+- LLM API latency
+- Token consumption
+- Active users
+- Threat models generated
+
+### Logging
+
+```yaml
+# Fluent Bit daemonset for log collection
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fluent-bit-config
+  namespace: security-tools
+data:
+  fluent-bit.conf: |
+    [INPUT]
+        Name              tail
+        Path              /var/log/containers/*stride-gpt*.log
+        Parser            docker
+        Tag               stride-gpt.*
+        Refresh_Interval  5
+
+    [OUTPUT]
+        Name   es
+        Match  stride-gpt.*
+        Host   elasticsearch.logging.svc.cluster.local
+        Port   9200
+        Index  stride-gpt
+```
+
+## Backup and Disaster Recovery
+
+### Application State
+
+STRIDE GPT is stateless by default. If you've added persistence:
+
+```yaml
+# Velero backup
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: stride-gpt-daily
+  namespace: security-tools
+spec:
+  schedule: "0 2 * * *"  # 2 AM daily
+  template:
+    includedNamespaces:
+    - security-tools
+    includedResources:
+    - persistentvolumeclaims
+    - persistentvolumes
+    ttl: 720h  # 30 days
+```
+
+### Secrets Backup
+
+<Warning>
+  Ensure secrets are backed up securely outside the cluster.
+</Warning>
+
+```bash
+# Export secrets (encrypted)
+kubectl get secrets -n security-tools -o yaml | \
+  kubeseal --format yaml > stride-gpt-sealed-secrets.yaml
+
+# Store in version control (sealed secrets are safe to commit)
+git add stride-gpt-sealed-secrets.yaml
+git commit -m "Backup secrets"
+```
+
+## Cost Optimization
+
+### Resource Right-Sizing
+
+<Tabs>
+  <Tab title="Monitor Usage">
+    ```bash
+    # Check actual resource usage
+    kubectl top pods -n security-tools
+    
+    # View resource utilization over time
+    kubectl get hpa -n security-tools -w
+    ```
+  </Tab>
+
+  <Tab title="Adjust Limits">
+    Based on actual usage, adjust resource requests/limits:
+    
+    ```yaml
+    resources:
+      requests:
+        memory: "256Mi"  # Lower if underutilized
+        cpu: "250m"
+      limits:
+        memory: "1Gi"    # Reduce if not hitting limits
+        cpu: "1000m"
+    ```
+  </Tab>
+
+  <Tab title="Node Affinity">
+    Use spot instances for cost savings:
+    
+    ```yaml
+    affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 1
+          preference:
+            matchExpressions:
+            - key: node.kubernetes.io/instance-type
+              operator: In
+              values:
+              - spot
+    ```
+  </Tab>
+</Tabs>
+
+### LLM API Cost Management
+
+<CardGroup cols={2}>
+  <Card title="Model Selection" icon="brain">
+    - Dev/test: Use cheaper models (GPT-3.5, Claude Haiku)
+    - Production: Use best models (GPT-4o, Claude Sonnet)
+    - Consider local models (Ollama) for testing
+  </Card>
+
+  <Card title="Caching" icon="database">
+    - Cache common threat patterns
+    - Reuse similar threat models
+    - Implement Redis for response caching
+  </Card>
+
+  <Card title="Rate Limiting" icon="gauge">
+    - Limit requests per user
+    - Queue non-urgent requests
+    - Batch similar requests
+  </Card>
+
+  <Card title="Monitoring" icon="chart-line">
+    - Track token usage per team
+    - Set budget alerts
+    - Review usage monthly
+    - Identify optimization opportunities
+  </Card>
+</CardGroup>
+
+## Security Considerations
+
+<AccordionGroup>
+  <Accordion title="API Key Management">
+    - Use Kubernetes secrets or external secrets manager
+    - Rotate keys every 90 days
+    - Use separate keys per environment (dev/staging/prod)
+    - Monitor key usage for anomalies
+    - Revoke compromised keys immediately
+  </Accordion>
+
+  <Accordion title="Network Security">
+    - Deploy in private network with no direct internet access
+    - Use ingress with WAF for public access
+    - Implement network policies to restrict traffic
+    - Use mTLS for service-to-service communication
+    - Regular security scans of ingress endpoints
+  </Accordion>
+
+  <Accordion title="Data Privacy">
+    - Threat models may contain sensitive information
+    - Ensure LLM provider agreements allow your data
+    - Consider local LLMs (Ollama) for highly sensitive data
+    - Implement data retention policies
+    - Audit access logs regularly
+  </Accordion>
+
+  <Accordion title="Compliance">
+    - Document deployment architecture for auditors
+    - Maintain audit logs (access, changes, threat models generated)
+    - Implement role-based access controls
+    - Regular security assessments
+    - Compliance monitoring and reporting
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Pods not starting">
+    ```bash
+    # Check pod status
+    kubectl describe pod <pod-name> -n security-tools
+    
+    # Check logs
+    kubectl logs <pod-name> -n security-tools
+    
+    # Common issues:
+    # - ImagePullBackOff: Check registry credentials
+    # - CrashLoopBackOff: Check environment variables and secrets
+    # - Pending: Check resource availability
+    ```
+  </Accordion>
+
+  <Accordion title="Ingress not working">
+    ```bash
+    # Check ingress status
+    kubectl describe ingress stride-gpt -n security-tools
+    
+    # Check ingress controller logs
+    kubectl logs -n ingress-nginx deployment/ingress-nginx-controller
+    
+    # Verify DNS
+    nslookup stride-gpt.yourcompany.com
+    
+    # Test service directly
+    kubectl port-forward svc/stride-gpt 8501:80 -n security-tools
+    ```
+  </Accordion>
+
+  <Accordion title="Authentication issues">
+    ```bash
+    # Check OAuth2 proxy logs
+    kubectl logs deployment/oauth2-proxy -n security-tools
+    
+    # Verify secrets
+    kubectl get secrets oauth2-proxy-secrets -n security-tools -o yaml
+    
+    # Test authentication flow
+    curl -I https://stride-gpt.yourcompany.com
+    ```
+  </Accordion>
+
+  <Accordion title="High memory usage">
+    ```bash
+    # Check memory usage
+    kubectl top pods -n security-tools
+    
+    # Check for memory leaks in logs
+    kubectl logs <pod-name> -n security-tools | grep -i memory
+    
+    # Increase memory limits if needed
+    kubectl set resources deployment stride-gpt \
+      --limits=memory=4Gi \
+      -n security-tools
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<Steps>
+  <Step title="Plan Deployment">
+    - Choose deployment option (Docker, K8s, Cloud)
+    - Define resource requirements
+    - Select LLM providers
+    - Plan authentication strategy
+  </Step>
+
+  <Step title="Prepare Customizations">
+    - Document security controls
+    - Define compliance requirements
+    - Create organizational context
+    - Modify prompt templates
+  </Step>
+
+  <Step title="Deploy and Test">
+    - Deploy to staging environment
+    - Test with real applications
+    - Validate threat model quality
+    - Gather security team feedback
+  </Step>
+
+  <Step title="Production Rollout">
+    - Deploy to production
+    - Train security champions
+    - Document for internal teams
+    - Monitor usage and costs
+  </Step>
+
+  <Step title="Iterate and Improve">
+    - Collect user feedback
+    - Refine organizational context
+    - Track metrics
+    - Expand to more teams
+  </Step>
+</Steps>
+
+## Additional Resources
+
+<CardGroup cols={2}>
+  <Card title="Docker Deployment" icon="docker" href="/deployment/docker">
+    Detailed Docker and Docker Compose configuration
+  </Card>
+
+  <Card title="Environment Variables" icon="gears" href="/deployment/environment-variables">
+    Complete API key and configuration reference
+  </Card>
+
+  <Card title="GitHub Repository" icon="github" href="https://github.com/mrwadams/stride-gpt">
+    Source code and latest updates
+  </Card>
+
+  <Card title="Report Issues" icon="bug" href="https://github.com/mrwadams/stride-gpt/issues">
+    Bug reports and feature requests
+  </Card>
+</CardGroup>

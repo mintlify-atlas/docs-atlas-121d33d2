@@ -1,0 +1,419 @@
+---
+title: "Groq Provider"
+description: "Configure Groq for lightning-fast inference with Llama, DeepSeek R1, and more"
+---
+
+## Overview
+
+Groq provides ultra-fast LLM inference using custom silicon (LPU - Language Processing Unit). With support for popular open-source models including Llama, DeepSeek R1, and Qwen, Groq offers the fastest generation speeds of any provider, often 10-20x faster than traditional GPU inference.
+
+<Note>
+  Groq is ideal when speed matters more than cutting-edge capability. It's perfect for rapid iteration during development or high-volume threat model generation.
+</Note>
+
+## Available Models
+
+### OpenAI Compatible Models
+
+<AccordionGroup>
+  <Accordion title="openai/gpt-oss-120b" icon="openai" defaultOpen>
+    **Best for:** OpenAI-compatible open-source model
+    
+    - **Context:** 64K default, up to 128K tokens
+    - **Parameters:** 120 billion
+    - **Speed:** Very fast (Groq LPU acceleration)
+    - **Best Use:** Drop-in replacement for GPT-style workflows
+  </Accordion>
+  
+  <Accordion title="openai/gpt-oss-20b" icon="openai">
+    **Best for:** Smaller, faster OpenAI-compatible model
+    
+    - **Context:** 64K default, up to 128K tokens
+    - **Parameters:** 20 billion
+    - **Speed:** Extremely fast
+    - **Best Use:** High-speed testing and iteration
+  </Accordion>
+</AccordionGroup>
+
+### Meta Llama Models
+
+<AccordionGroup>
+  <Accordion title="llama-3.3-70b-versatile">
+    **Best for:** Excellent tool use and function calling
+    
+    - **Context:** 64K default, up to 128K tokens
+    - **Parameters:** 70 billion
+    - **Speed:** Very fast
+    - **Best Use:** Complex threat models requiring strong reasoning
+    - **Specialty:** Best-in-class tool use and instruction following
+  </Accordion>
+  
+  <Accordion title="llama-3.1-8b-instant">
+    **Best for:** Instantaneous responses
+    
+    - **Context:** 64K default, up to 131K tokens
+    - **Parameters:** 8 billion
+    - **Speed:** Extremely fast (near-instant responses)
+    - **Best Use:** Rapid prototyping, high-volume processing
+  </Accordion>
+</AccordionGroup>
+
+### Reasoning Models
+
+<AccordionGroup>
+  <Accordion title="deepseek-r1-distill-llama-70b" icon="brain">
+    **Best for:** Reasoning and complex analysis
+    
+    - **Context:** 64K default, up to 128K tokens
+    - **Parameters:** 70 billion (distilled from DeepSeek R1)
+    - **Reasoning:** Enhanced reasoning capability
+    - **Speed:** Fast (considering reasoning overhead)
+    - **Best Use:** Complex security architectures, critical systems
+    - **Specialty:** Reasoning model optimized for speed
+  </Accordion>
+</AccordionGroup>
+
+### Multilingual & Specialized Models
+
+<AccordionGroup>
+  <Accordion title="moonshotai/kimi-k2-instruct">
+    **Best for:** Multilingual support
+    
+    - **Context:** 64K default, up to 128K tokens
+    - **Parameters:** Unknown
+    - **Speed:** Fast
+    - **Best Use:** Chinese and multilingual applications
+    - **Specialty:** Strong Chinese language support
+  </Accordion>
+  
+  <Accordion title="qwen/qwen3-32b">
+    **Best for:** Balanced performance
+    
+    - **Context:** 64K default, up to 128K tokens
+    - **Parameters:** 32 billion
+    - **Speed:** Very fast
+    - **Best Use:** General-purpose threat modeling
+    - **Specialty:** Multilingual, efficient architecture
+  </Accordion>
+</AccordionGroup>
+
+## Configuration
+
+### 1. Get an API Key
+
+<Steps>
+  <Step title="Create Groq Account">
+    Visit [Groq Console](https://console.groq.com/) and create an account.
+  </Step>
+  
+  <Step title="Navigate to API Keys">
+    Go to [API Keys section](https://console.groq.com/keys) in the console.
+  </Step>
+  
+  <Step title="Create New Key">
+    Click **Create API Key**, name it, and copy the key immediately.
+  </Step>
+  
+  <Step title="(Optional) Free Tier">
+    Groq offers a generous free tier - no payment method required to get started!
+  </Step>
+</Steps>
+
+<Note>
+  Groq provides a **free tier** with substantial quotas, making it excellent for development and testing.
+</Note>
+
+<Warning>
+  Groq API keys start with `gsk_`. Store them securely and never commit to version control.
+</Warning>
+
+### 2. Configure in STRIDE GPT
+
+#### Option A: UI Configuration
+
+1. Open STRIDE GPT in your browser
+2. In the sidebar, select **Groq API** from the model provider dropdown
+3. Enter your API key in the **Groq API key** field
+4. Select your preferred model (e.g., `llama-3.3-70b-versatile`)
+5. (Optional) Adjust the **Maximum token limit** in Advanced Settings
+
+#### Option B: Environment Variables
+
+Create or edit `.env` in the STRIDE GPT root directory:
+
+```bash
+# Groq Configuration
+GROQ_API_KEY=gsk_...
+```
+
+The key will be automatically loaded on startup.
+
+## Features
+
+### Ultra-Fast Inference
+
+Groq's custom LPU architecture delivers:
+
+- **10-20x faster** than traditional GPU inference
+- **Near-instant responses** for smaller models (llama-3.1-8b)
+- **Consistent low latency** even under load
+- **High throughput** for batch processing
+
+**Use Cases:**
+- Rapid iteration during development
+- Real-time threat model generation demos
+- High-volume automated security scanning
+- Cost-effective production deployments
+
+### Reasoning Model Support
+
+**DeepSeek R1 Distilled (deepseek-r1-distill-llama-70b):**
+
+<Accordion title="Reasoning Output Format" icon="brain">
+  DeepSeek R1 generates reasoning traces before final output:
+  
+  ```
+  <think>
+  ... model's reasoning process ...
+  </think>
+  
+  {actual JSON response}
+  ```
+  
+  **STRIDE GPT Handling:**
+  - Auto-detects `<think>` tags
+  - Extracts reasoning content
+  - Displays in expandable UI section ("View model's reasoning process")
+  - Parses clean JSON response
+  
+  **Benefits:**
+  - Transparency into model's analytical process
+  - Verify reasoning quality
+  - Educational value for security teams
+</Accordion>
+
+### Open-Source Models
+
+All Groq models are open-source:
+
+- **Transparency:** Inspect model architecture and weights
+- **Reproducibility:** Run same models locally if needed
+- **No vendor lock-in:** Models available from multiple providers
+- **Community-driven:** Benefit from open research and improvements
+
+### Model Selection Guidance
+
+<CardGroup cols={2}>
+  <Card title="For Most Users" icon="circle-check">
+    **llama-3.3-70b-versatile**
+    
+    Best quality and speed balance
+  </Card>
+  <Card title="Maximum Speed" icon="bolt">
+    **llama-3.1-8b-instant**
+    
+    Near-instant responses
+  </Card>
+  <Card title="Complex Systems" icon="brain">
+    **deepseek-r1-distill-llama-70b**
+    
+    Reasoning for critical apps
+  </Card>
+  <Card title="Multilingual" icon="globe">
+    **moonshotai/kimi-k2-instruct**
+    
+    Chinese and Asian languages
+  </Card>
+</CardGroup>
+
+## Pricing Considerations
+
+<Note>
+  Current pricing (as of March 2026):
+  
+  **Free Tier:**
+  - Generous limits (check Groq Console for current quotas)
+  - No payment method required
+  - All models available
+  
+  **Paid Tier (approximate):**
+  - **Llama 3.3 70B**: ~$0.59/1M input, ~$0.79/1M output tokens
+  - **Llama 3.1 8B**: ~$0.05/1M input, ~$0.08/1M output tokens
+  - **DeepSeek R1**: ~$0.59/1M input, ~$0.79/1M output tokens
+  - **GPT-OSS 120B**: ~$0.80/1M input, ~$1.20/1M output tokens
+  
+  Check [Groq Pricing](https://groq.com/pricing/) for current rates.
+</Note>
+
+**Cost Optimization Tips:**
+
+1. **Start with free tier** - generous for development
+2. Use **Llama 3.1 8B** for maximum cost efficiency
+3. Use **Llama 3.3 70B** for production quality
+4. Reserve **DeepSeek R1** for complex reasoning tasks
+5. Leverage speed to reduce total costs (more work in less time)
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Error: Invalid API Key" icon="key">
+    **Causes:**
+    - Key copied incorrectly (check for extra spaces)
+    - Key format wrong (should start with `gsk_`)
+    - Key deleted from Groq Console
+    
+    **Solution:**
+    Generate a new key from [Groq Console](https://console.groq.com/keys).
+  </Accordion>
+  
+  <Accordion title="Error: Rate Limit Exceeded" icon="clock">
+    **Causes:**
+    - Free tier limits reached
+    - Paid tier quota exceeded
+    
+    **Solution:**
+    - Wait 60 seconds and retry
+    - Check [Usage Dashboard](https://console.groq.com/usage)
+    - Upgrade to paid tier if needed
+  </Accordion>
+  
+  <Accordion title="No Vision Support" icon="image-slash">
+    **Limitation:**
+    Groq models do not currently support image analysis.
+    
+    **Workaround:**
+    - Manually describe architecture diagrams in text
+    - Use OpenAI, Anthropic, or Google for vision tasks
+    - Export diagram as text representation
+  </Accordion>
+  
+  <Accordion title="Reasoning Tag Parsing Issues" icon="code">
+    **Issue:**
+    DeepSeek R1 reasoning tags not extracted correctly.
+    
+    **Solution:**
+    - STRIDE GPT auto-handles `<think>` tags
+    - Check console logs for raw response
+    - Reasoning content shown in UI expander
+    - If issues persist, use Llama 3.3 70B instead
+  </Accordion>
+  
+  <Accordion title="Quality Lower Than GPT-5/Claude" icon="chart-line">
+    **Expected:**
+    Open-source models typically have lower capability than frontier models.
+    
+    **Mitigation:**
+    - Use **DeepSeek R1** for reasoning-heavy tasks
+    - Use **Llama 3.3 70B** for best open-source quality
+    - Provide more detailed application descriptions
+    - Consider GPT-5.2 or Claude for critical systems
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="API Key Management" icon="shield">
+    - Use separate keys for dev/prod environments
+    - Rotate keys quarterly
+    - Monitor usage in Groq Console
+    - Use `.env` files (add to `.gitignore`)
+    - Never log keys or expose in error messages
+  </Accordion>
+  
+  <Accordion title="Model Selection Strategy" icon="sitemap">
+    **Development Phase:**
+    - Use **Llama 3.1 8B** for maximum speed
+    - Leverage free tier for testing
+    
+    **Production Threat Models:**
+    - Use **Llama 3.3 70B** for most applications
+    - Use **DeepSeek R1** for complex/critical systems
+    - Use **GPT-OSS 120B** if OpenAI compatibility needed
+  </Accordion>
+  
+  <Accordion title="Leveraging Speed" icon="gauge-high">
+    **Workflow optimization:**
+    - Generate multiple threat model variants quickly
+    - A/B test different prompts and descriptions
+    - Iterate rapidly during security review sessions
+    - Run batch analysis across many applications
+    
+    **Speed advantage:**
+    - 10-20x faster than GPU-based providers
+    - Enables interactive threat modeling sessions
+    - Reduces waiting time in CI/CD pipelines
+  </Accordion>
+  
+  <Accordion title="Working Without Vision" icon="text">
+    Since Groq doesn't support images:
+    
+    - Provide detailed text descriptions of architectures
+    - Use ASCII art or text-based diagrams
+    - Export diagrams to structured text (component lists)
+    - Describe data flows explicitly
+  </Accordion>
+  
+  <Accordion title="Reasoning Model Usage" icon="brain">
+    **When to use DeepSeek R1:**
+    - Agentic AI systems
+    - Complex security architectures
+    - Critical infrastructure
+    - When you need transparent reasoning
+    
+    **When to use Llama 3.3 70B:**
+    - Standard web/mobile applications
+    - When speed is critical
+    - Cost-sensitive scenarios
+    - When reasoning traces not needed
+  </Accordion>
+</AccordionGroup>
+
+## Comparison with Other Providers
+
+<CardGroup cols={2}>
+  <Card title="vs OpenAI" icon="scale-balanced">
+    **Groq strengths:**
+    - 10-20x faster inference
+    - Lower cost
+    - Free tier
+    - Open-source models
+    
+    **OpenAI strengths:**
+    - Higher capability (GPT-5.2)
+    - Vision support
+    - Larger context (GPT-4.1: 1M)
+    - Better JSON consistency
+  </Card>
+  <Card title="vs Anthropic" icon="scale-balanced">
+    **Groq strengths:**
+    - Much faster inference
+    - Lower cost
+    - Free tier
+    
+    **Anthropic strengths:**
+    - Higher quality analysis
+    - Extended Thinking mode
+    - Better instruction following
+    - Vision support
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Generate Threat Models Fast"
+    icon="bolt"
+    href="/features/threat-modeling"
+  >
+    Leverage Groq's speed for rapid iteration
+  </Card>
+  <Card
+    title="Try Reasoning Models"
+    icon="brain"
+    href="/advanced/agentic-ai"
+  >
+    Use DeepSeek R1 for complex systems
+  </Card>
+</CardGroup>

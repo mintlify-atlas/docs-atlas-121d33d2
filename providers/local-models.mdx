@@ -1,0 +1,628 @@
+---
+title: "Local Models"
+description: "Run LLMs locally with Ollama or LM Studio Server for maximum privacy"
+---
+
+## Overview
+
+Run large language models locally on your own hardware for maximum privacy and control. STRIDE GPT supports two popular local model runtimes: **Ollama** and **LM Studio Server**. Local deployment ensures your application details and threat models never leave your infrastructure.
+
+<Note>
+  Local models are ideal for sensitive applications, regulated environments, or when internet connectivity is limited. No API costs, no data transmission to third parties.
+</Note>
+
+## Supported Runtimes
+
+<CardGroup cols={2}>
+  <Card title="Ollama" icon="o" href="#ollama">
+    **Best for:** macOS, Linux, command-line users
+    
+    - Simple CLI tool
+    - Extensive model library
+    - Active community
+    - Easy scripting and automation
+  </Card>
+  <Card title="LM Studio" icon="l" href="#lm-studio-server">
+    **Best for:** Windows, GUI users, beginners
+    
+    - User-friendly GUI
+    - Model browser and downloader
+    - Performance monitoring
+    - Cross-platform (Windows, macOS, Linux)
+  </Card>
+</CardGroup>
+
+---
+
+## Ollama
+
+### Installation
+
+<Tabs>
+  <Tab title="macOS">
+    ```bash
+    # Option 1: Using Homebrew
+    brew install ollama
+    
+    # Option 2: Download from website
+    # Visit https://ollama.ai/download and download the .dmg
+    ```
+  </Tab>
+  
+  <Tab title="Linux">
+    ```bash
+    # One-line install script
+    curl -fsSL https://ollama.ai/install.sh | sh
+    
+    # Verify installation
+    ollama --version
+    ```
+  </Tab>
+  
+  <Tab title="Windows">
+    ```powershell
+    # Download installer from https://ollama.ai/download
+    # Run the installer and follow prompts
+    
+    # Or use Windows Subsystem for Linux (WSL)
+    wsl
+    curl -fsSL https://ollama.ai/install.sh | sh
+    ```
+  </Tab>
+</Tabs>
+
+### Pulling Models
+
+Download models using the `ollama pull` command:
+
+<CodeGroup>
+```bash Small Models (Good for Testing)
+ollama pull llama3.2:3b       # 3B parameters, ~2GB
+ollama pull phi3:mini          # 3.8B parameters, ~2.3GB
+ollama pull mistral:7b         # 7B parameters, ~4.1GB
+```
+
+```bash Medium Models (Recommended)
+ollama pull llama3.3:70b       # 70B parameters, ~40GB
+ollama pull mixtral:8x7b       # 47B parameters, ~26GB
+ollama pull qwen2.5:32b        # 32B parameters, ~20GB
+```
+
+```bash Large Models (Best Quality)
+ollama pull llama3.1:405b      # 405B parameters, ~231GB (requires significant GPU memory)
+ollama pull qwen2.5:72b        # 72B parameters, ~41GB
+```
+</CodeGroup>
+
+<Note>
+  Model size determines quality and hardware requirements. Start with 7B-32B models for a good balance of quality and performance.
+</Note>
+
+### Starting Ollama Server
+
+```bash
+# Start the Ollama server (default port: 11434)
+ollama serve
+
+# Test the server
+curl http://localhost:11434/api/tags
+```
+
+The server will automatically start on system boot if installed via the standard installer.
+
+### Configuration in STRIDE GPT
+
+<Steps>
+  <Step title="Ensure Ollama is Running">
+    ```bash
+    # Check if Ollama is running
+    curl http://localhost:11434/api/tags
+    ```
+  </Step>
+  
+  <Step title="Select Ollama in STRIDE GPT">
+    In the sidebar, select **Ollama** from the model provider dropdown.
+  </Step>
+  
+  <Step title="Configure Endpoint">
+    Enter the Ollama endpoint (default: `http://localhost:11434`).
+    
+    For remote Ollama servers:
+    ```
+    http://<server-ip>:11434
+    ```
+  </Step>
+  
+  <Step title="Select Model">
+    STRIDE GPT will automatically query Ollama and display available models in a dropdown.
+    
+    If no models appear, ensure you've pulled at least one model.
+  </Step>
+  
+  <Step title="Adjust Timeout">
+    Set the request timeout (default: 60 seconds). Increase for larger models:
+    - 7B models: 60-120 seconds
+    - 32B-70B models: 120-300 seconds
+    - 405B models: 300-600 seconds
+  </Step>
+</Steps>
+
+### Environment Variables
+
+Configure Ollama via `.env`:
+
+```bash
+# Ollama Configuration
+OLLAMA_ENDPOINT=http://localhost:11434
+```
+
+### Ollama Best Practices
+
+<AccordionGroup>
+  <Accordion title="Model Selection" icon="list-check">
+    **For Development:**
+    - `llama3.2:3b` or `phi3:mini` (fast, low memory)
+    
+    **For Production:**
+    - `llama3.3:70b` (excellent quality)
+    - `mixtral:8x7b` (good balance)
+    - `qwen2.5:32b` (efficient, multilingual)
+    
+    **For Maximum Quality:**
+    - `llama3.1:405b` (requires 200GB+ RAM/VRAM)
+    - `qwen2.5:72b` (strong reasoning)
+  </Accordion>
+  
+  <Accordion title="Hardware Requirements" icon="microchip">
+    **Minimum:**
+    - CPU: 4+ cores
+    - RAM: 8GB (for 3B-7B models)
+    - Disk: 10GB free space
+    
+    **Recommended:**
+    - CPU: 8+ cores or GPU (NVIDIA, AMD, Apple Silicon)
+    - RAM: 32GB (for 32B-70B models)
+    - GPU VRAM: 24GB+ (for GPU acceleration)
+    - Disk: 100GB+ (for multiple large models)
+    
+    **Apple Silicon:**
+    - M1/M2/M3 Macs work excellently
+    - Unified memory shared between CPU and GPU
+    - 32GB+ recommended for larger models
+  </Accordion>
+  
+  <Accordion title="Performance Optimization" icon="gauge-high">
+    **Enable GPU acceleration:**
+    ```bash
+    # Ollama automatically uses GPU if available
+    # Check GPU usage:
+    nvidia-smi  # NVIDIA
+    rocm-smi    # AMD
+    ```
+    
+    **Adjust context window:**
+    - Smaller context = faster inference
+    - Default: 2048 tokens
+    - Max: Model-dependent (4K-128K)
+    
+    **Quantization:**
+    - Most Ollama models are pre-quantized (4-bit, 8-bit)
+    - Reduces memory usage with minimal quality loss
+  </Accordion>
+  
+  <Accordion title="Remote Ollama Servers" icon="network-wired">
+    Run Ollama on a dedicated server:
+    
+    **Server setup:**
+    ```bash
+    # Allow external connections
+    export OLLAMA_HOST=0.0.0.0:11434
+    ollama serve
+    ```
+    
+    **Client configuration:**
+    ```bash
+    # In STRIDE GPT, set endpoint:
+    http://<server-ip>:11434
+    ```
+    
+    **Security:**
+    - Use firewall rules to restrict access
+    - Consider VPN or SSH tunneling
+    - Ollama doesn't have built-in auth (add reverse proxy if needed)
+  </Accordion>
+</AccordionGroup>
+
+### Troubleshooting Ollama
+
+<AccordionGroup>
+  <Accordion title="No Models Found" icon="magnifying-glass">
+    **Cause:** No models pulled yet.
+    
+    **Solution:**
+    ```bash
+    ollama list  # Check installed models
+    ollama pull llama3.3:70b  # Pull a model
+    ```
+  </Accordion>
+  
+  <Accordion title="Connection Refused" icon="plug">
+    **Cause:** Ollama server not running.
+    
+    **Solution:**
+    ```bash
+    ollama serve  # Start server
+    # Or check if already running:
+    ps aux | grep ollama
+    ```
+  </Accordion>
+  
+  <Accordion title="Timeout Errors" icon="clock">
+    **Cause:** Large model or slow hardware.
+    
+    **Solution:**
+    - Increase timeout in STRIDE GPT (120-600 seconds)
+    - Use smaller model (e.g., 7B instead of 70B)
+    - Ensure GPU acceleration is enabled
+  </Accordion>
+  
+  <Accordion title="Out of Memory" icon="memory">
+    **Cause:** Insufficient RAM/VRAM for model size.
+    
+    **Solution:**
+    - Use smaller model
+    - Close other applications
+    - Use quantized versions (e.g., `llama3.3:70b-q4` instead of `llama3.3:70b`)
+    - Add swap space (not recommended for performance)
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## LM Studio Server
+
+### Installation
+
+<Steps>
+  <Step title="Download LM Studio">
+    Visit [LM Studio website](https://lmstudio.ai/) and download for your platform:
+    - Windows
+    - macOS (Intel and Apple Silicon)
+    - Linux
+  </Step>
+  
+  <Step title="Install and Launch">
+    Run the installer and open LM Studio.
+  </Step>
+  
+  <Step title="Download Models">
+    - Click the **Discover** tab (🔍 icon)
+    - Browse or search for models
+    - Popular models:
+      - Llama 3.3 70B
+      - Mistral 7B
+      - Qwen 2.5 32B
+    - Click **Download** next to desired model
+  </Step>
+  
+  <Step title="Load Model">
+    - Go to **Chat** tab
+    - Select downloaded model from dropdown
+    - Model will load into memory
+  </Step>
+  
+  <Step title="Start Local Server">
+    - Click **Local Server** tab (⚡ icon)
+    - Click **Start Server**
+    - Default port: `1234`
+    - Server URL: `http://localhost:1234`
+  </Step>
+</Steps>
+
+### Configuration in STRIDE GPT
+
+<Steps>
+  <Step title="Start LM Studio Server">
+    In LM Studio, ensure the server is running (green indicator).
+  </Step>
+  
+  <Step title="Select LM Studio in STRIDE GPT">
+    In the sidebar, select **LM Studio Server** from the model provider dropdown.
+  </Step>
+  
+  <Step title="Configure Endpoint">
+    Enter the endpoint (default: `http://localhost:1234`).
+    
+    For remote servers:
+    ```
+    http://<server-ip>:1234
+    ```
+  </Step>
+  
+  <Step title="(Optional) Enter API Key">
+    If you've configured authentication in LM Studio, enter the API key.
+    
+    Otherwise, leave blank (default: `not-needed`).
+  </Step>
+  
+  <Step title="Select Model">
+    STRIDE GPT queries LM Studio and displays loaded models.
+    
+    If no models appear, load a model in LM Studio first.
+  </Step>
+</Steps>
+
+### Environment Variables
+
+Configure LM Studio via `.env`:
+
+```bash
+# LM Studio Configuration
+LM_STUDIO_ENDPOINT=http://localhost:1234
+LM_STUDIO_API_KEY=your-api-key  # Optional, if auth enabled
+```
+
+### LM Studio Best Practices
+
+<AccordionGroup>
+  <Accordion title="Model Selection" icon="list-check">
+    **Recommended models:**
+    - **Llama 3.3 70B:** Best overall quality
+    - **Mistral 7B:** Fast, efficient
+    - **Qwen 2.5 32B:** Balanced, multilingual
+    - **Phi-3 Mini:** Lightweight testing
+    
+    **Model formats:**
+    - GGUF (quantized, recommended for most users)
+    - GGML (older format)
+    - AWQ, GPTQ (for specific hardware)
+  </Accordion>
+  
+  <Accordion title="GPU Acceleration" icon="microchip">
+    LM Studio automatically detects and uses GPUs:
+    
+    **GPU Layers:**
+    - Slider in model settings
+    - More layers = more GPU usage = faster inference
+    - Max out slider if you have sufficient VRAM
+    
+    **Offload Strategy:**
+    - Full GPU: Fastest (requires sufficient VRAM)
+    - Partial GPU: Balanced (some layers on CPU)
+    - CPU only: Slowest (no GPU or insufficient VRAM)
+  </Accordion>
+  
+  <Accordion title="Context Window Configuration" icon="window-maximize">
+    Adjust context length in LM Studio:
+    
+    - Click **Settings** (⚙️ icon)
+    - Find **Context Length** slider
+    - Larger context = more memory usage
+    - Default: 2048-4096 tokens
+    - Max: Model-dependent (4K-128K)
+    
+    Balance context size with available memory.
+  </Accordion>
+  
+  <Accordion title="Authentication (Optional)" icon="lock">
+    Enable API key authentication:
+    
+    - In LM Studio, go to **Local Server** settings
+    - Enable **Require API Key**
+    - Generate or set a custom key
+    - Enter the key in STRIDE GPT sidebar
+    
+    Useful for multi-user environments or remote access.
+  </Accordion>
+  
+  <Accordion title="Remote LM Studio Server" icon="network-wired">
+    Access LM Studio from other machines:
+    
+    **Server setup:**
+    - In LM Studio, go to **Local Server** settings
+    - Change **Listen Address** to `0.0.0.0` (allow external connections)
+    - Note the port (default: 1234)
+    
+    **Firewall:**
+    ```bash
+    # Allow port 1234 (example for Linux)
+    sudo ufw allow 1234/tcp
+    ```
+    
+    **Client configuration:**
+    ```
+    http://<server-ip>:1234
+    ```
+    
+    **Security:**
+    - Enable API key authentication
+    - Use VPN or SSH tunneling for remote access
+  </Accordion>
+</AccordionGroup>
+
+### Troubleshooting LM Studio
+
+<AccordionGroup>
+  <Accordion title="No Models Found" icon="magnifying-glass">
+    **Cause:** No model loaded in LM Studio.
+    
+    **Solution:**
+    - Download a model in **Discover** tab
+    - Load model in **Chat** tab (select from dropdown)
+    - Ensure model finishes loading (green indicator)
+  </Accordion>
+  
+  <Accordion title="Connection Refused" icon="plug">
+    **Cause:** LM Studio server not running.
+    
+    **Solution:**
+    - Open LM Studio
+    - Go to **Local Server** tab
+    - Click **Start Server**
+    - Verify green indicator appears
+  </Accordion>
+  
+  <Accordion title="Slow Inference" icon="hourglass">
+    **Cause:** CPU-only inference or insufficient hardware.
+    
+    **Solution:**
+    - Increase **GPU Layers** slider (more GPU offload)
+    - Use smaller model (e.g., 7B instead of 70B)
+    - Reduce context length in settings
+    - Close other applications
+    - Ensure GPU drivers are up-to-date
+  </Accordion>
+  
+  <Accordion title="Out of Memory" icon="memory">
+    **Cause:** Model too large for available RAM/VRAM.
+    
+    **Solution:**
+    - Use smaller model
+    - Reduce **GPU Layers** (offload to CPU)
+    - Reduce context length
+    - Use more aggressively quantized model (e.g., Q4 instead of Q8)
+  </Accordion>
+  
+  <Accordion title="API Key Errors" icon="key">
+    **Cause:** Authentication enabled but key not provided.
+    
+    **Solution:**
+    - Check if **Require API Key** is enabled in LM Studio
+    - Enter the correct key in STRIDE GPT sidebar
+    - Or disable authentication in LM Studio if not needed
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Comparison: Ollama vs LM Studio
+
+| Feature | Ollama | LM Studio |
+|---------|--------|------------|
+| **Interface** | CLI | GUI |
+| **Ease of Use** | Intermediate | Beginner-friendly |
+| **Platforms** | macOS, Linux, (Windows via WSL) | Windows, macOS, Linux |
+| **Model Library** | Extensive (built-in) | Browse and download |
+| **Automation** | Excellent (scripts, API) | Good |
+| **Performance Monitoring** | CLI tools | Built-in GUI charts |
+| **GPU Acceleration** | Automatic | Manual control (GPU layers slider) |
+| **Model Discovery** | Auto-detected in STRIDE GPT | Auto-detected in STRIDE GPT |
+| **Best For** | Developers, CLI users | Beginners, Windows users |
+
+---
+
+## Hardware Recommendations
+
+<CardGroup cols={2}>
+  <Card title="Budget Setup" icon="laptop">
+    **Hardware:**
+    - CPU: Intel i5/AMD Ryzen 5
+    - RAM: 16GB
+    - GPU: None or integrated
+    
+    **Recommended Models:**
+    - 3B-7B models (Llama 3.2 3B, Mistral 7B)
+    - Expect 5-15 seconds per response
+  </Card>
+  
+  <Card title="Mid-Range Setup" icon="computer">
+    **Hardware:**
+    - CPU: Intel i7/AMD Ryzen 7
+    - RAM: 32GB
+    - GPU: NVIDIA RTX 3060 (12GB VRAM) or better
+    
+    **Recommended Models:**
+    - 7B-32B models (Mistral 7B, Qwen 2.5 32B)
+    - Expect 1-5 seconds per response
+  </Card>
+  
+  <Card title="High-End Setup" icon="server">
+    **Hardware:**
+    - CPU: Intel i9/AMD Ryzen 9 or Threadripper
+    - RAM: 64GB+
+    - GPU: NVIDIA RTX 4090 (24GB VRAM) or multiple GPUs
+    
+    **Recommended Models:**
+    - 32B-70B models (Llama 3.3 70B, Qwen 2.5 72B)
+    - Expect under 1 second per response
+  </Card>
+  
+  <Card title="Apple Silicon" icon="apple">
+    **Hardware:**
+    - M1/M2/M3 Max or Ultra
+    - 32GB-128GB unified memory
+    
+    **Recommended Models:**
+    - 7B-70B models (excellent performance)
+    - Unified memory shared between CPU/GPU
+    - Expect 1-3 seconds per response (70B model)
+  </Card>
+</CardGroup>
+
+---
+
+## Privacy & Security Benefits
+
+<AccordionGroup>
+  <Accordion title="Data Privacy" icon="user-shield">
+    **No data transmission:**
+    - All processing happens locally
+    - Application details never leave your machine
+    - Threat models stored only in browser session (not on disk)
+    
+    **Ideal for:**
+    - Regulated industries (healthcare, finance)
+    - Classified or sensitive applications
+    - Air-gapped environments
+  </Accordion>
+  
+  <Accordion title="Compliance" icon="scale-balanced">
+    Local models help meet regulatory requirements:
+    
+    - **GDPR:** No data transfer to third parties
+    - **HIPAA:** PHI remains on-premises
+    - **SOC 2:** Full control over data processing
+    - **PCI DSS:** Sensitive data not transmitted externally
+  </Accordion>
+  
+  <Accordion title="No API Costs" icon="dollar-sign">
+    **Cost benefits:**
+    - Zero per-request fees
+    - Unlimited threat model generation
+    - Hardware is a one-time investment
+    - Predictable costs (electricity only)
+    
+    **Break-even analysis:**
+    - High-volume usage: Local models often cheaper
+    - Low-volume usage: Cloud APIs may be more cost-effective
+  </Accordion>
+  
+  <Accordion title="Offline Operation" icon="plane">
+    **Air-gapped environments:**
+    - No internet required after initial setup
+    - Download models once, use indefinitely
+    - Ideal for secure facilities, remote locations
+    - Ensures availability even during outages
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Generate Threat Models"
+    icon="shield-halved"
+    href="/features/threat-modeling"
+  >
+    Create threat models using local LLMs
+  </Card>
+  <Card
+    title="Compare Cloud Providers"
+    icon="cloud"
+    href="/providers/overview"
+  >
+    See how local models compare to cloud options
+  </Card>
+</CardGroup>

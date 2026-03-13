@@ -1,80 +1,244 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Generate your first threat model in under 5 minutes"
 ---
 
-## Get started in three steps
+Get started with STRIDE GPT and generate your first comprehensive threat model in minutes. This guide will walk you through the essential steps to start threat modeling with AI.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
+Before you begin, you'll need an API key from at least one LLM provider:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="OpenAI" icon="openai" href="/providers/openai">
+    GPT-5.2, GPT-5, GPT-4.1 models
+  </Card>
+  <Card title="Anthropic" icon="message-bot" href="/providers/anthropic">
+    Claude 4.5 Sonnet, Opus, Haiku
+  </Card>
+  <Card title="Google AI" icon="google" href="/providers/google">
+    Gemini 3 Pro/Flash, Gemini 2.5
+  </Card>
+  <Card title="Local Models" icon="server" href="/providers/local-models">
+    Ollama or LM Studio (privacy-first)
+  </Card>
 </CardGroup>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+For quick testing, Google AI offers a free tier. For production use, consider OpenAI or Anthropic for best results.
 </Note>
+
+## Quick Start Steps
+
+<Steps>
+  <Step title="Install STRIDE GPT">
+    Choose your preferred installation method:
+    
+    <Tabs>
+      <Tab title="Docker (Recommended)">
+        Pull and run the Docker image:
+        ```bash
+        docker pull mrwadams/stridegpt:latest
+        docker run -p 8501:8501 -e OPENAI_API_KEY=your_key_here mrwadams/stridegpt
+        ```
+      </Tab>
+      
+      <Tab title="Local Installation">
+        Clone and install:
+        ```bash
+        git clone https://github.com/mrwadams/stride-gpt.git
+        cd stride-gpt
+        pip install -r requirements.txt
+        streamlit run main.py
+        ```
+      </Tab>
+    </Tabs>
+    
+    Access the app at `http://localhost:8501`
+  </Step>
+  
+  <Step title="Configure Your API Key">
+    In the sidebar, enter your API key for your chosen provider:
+    
+    - Select your **Model Provider** (OpenAI, Anthropic, Google AI, etc.)
+    - Enter your **API Key**
+    - Choose a **Model** from the dropdown
+    
+    <Tip>
+    API keys are stored only in your browser session and are never saved to disk.
+    </Tip>
+  </Step>
+  
+  <Step title="Describe Your Application">
+    Provide details about the application you want to threat model:
+    
+    **Required Information:**
+    - **Application Type**: Web application, mobile app, API, cloud service, etc.
+    - **Authentication Methods**: OAuth, username/password, API keys, biometric, etc.
+    - **Internet Facing**: Is the application accessible from the internet?
+    - **Sensitive Data**: Does it process PII, financial data, health records, etc.?
+    
+    **Example Description:**
+    ```text
+    A web-based CRM system that stores customer contact information, 
+    sales data, and communication history. Uses OAuth 2.0 for authentication 
+    with role-based access control. Internet-facing with a React frontend 
+    and Node.js/Express backend. PostgreSQL database. Processes customer PII 
+    including names, emails, phone numbers, and company information.
+    ```
+  </Step>
+  
+  <Step title="Select Application Type">
+    Choose the application type that best matches your system:
+    
+    - **Traditional Application**: Web apps, APIs, databases, infrastructure
+    - **Generative AI Application**: Apps using LLMs for text generation, chatbots, etc.
+    - **Agentic AI Application**: Autonomous AI systems with tool use, multi-agent coordination
+    
+    <Info>
+    Choosing the correct type ensures you get threat analysis with appropriate OWASP mappings (LLM Top 10 and/or Agentic Top 10).
+    </Info>
+  </Step>
+  
+  <Step title="Generate Threat Model">
+    Click **Generate Threat Model** and wait for the analysis to complete (typically 30-60 seconds).
+    
+    The output includes:
+    - **STRIDE Categories**: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege
+    - **Threat Scenarios**: Specific threats identified for your application
+    - **Potential Impact**: Business and security impact of each threat
+    - **OWASP Mappings**: LLM01-LLM10 and/or ASI01-ASI10 codes (for AI applications)
+    - **Improvement Suggestions**: Questions to refine your threat model
+  </Step>
+  
+  <Step title="Generate Additional Analysis">
+    Enhance your threat model with additional features:
+    
+    - **Attack Trees**: Visual representation of attack paths (click **Generate Attack Tree**)
+    - **DREAD Scoring**: Risk assessment with Damage, Reproducibility, Exploitability, Affected Users, Discoverability
+    - **Mitigations**: AI-generated mitigation strategies for identified threats
+    - **Test Cases**: Gherkin test cases for security testing
+  </Step>
+  
+  <Step title="Download Your Results">
+    Save your threat model for documentation and sharing:
+    
+    - Click **Download Threat Model** to save as Markdown
+    - Download attack trees, DREAD assessments, mitigations, and test cases separately
+    - All outputs are formatted for easy integration into security documentation
+  </Step>
+</Steps>
+
+## Example: E-Commerce Platform
+
+Here's a real example of threat modeling an e-commerce platform:
+
+**Application Description:**
+```text
+An e-commerce platform for selling consumer electronics. Features include:
+- Product catalog with search and filtering
+- User accounts with order history
+- Shopping cart and checkout with Stripe payment processing
+- OAuth 2.0 and email/password authentication
+- Admin panel for inventory management
+- Email notifications for orders
+- Product reviews and ratings
+- Internet-facing React SPA with Django REST API backend
+- PostgreSQL database, Redis cache, S3 for product images
+- Processes payment card data (PCI DSS scope), PII (names, addresses, emails)
+```
+
+**Generated Threats (Sample):**
+- **Spoofing**: OAuth token theft via XSS, session hijacking
+- **Tampering**: SQL injection in product search, price manipulation in cart
+- **Repudiation**: Missing audit logs for payment transactions
+- **Information Disclosure**: Exposed API keys in client-side code, credit card data leaks
+- **Denial of Service**: Cart spam, inventory locking attacks
+- **Elevation of Privilege**: Admin panel authentication bypass, IDOR in order access
+
+## Advanced Features
+
+Once you're comfortable with basic threat modeling, explore advanced capabilities:
+
+<CardGroup cols={2}>
+  <Card title="Multi-Modal Analysis" icon="image" href="/advanced/multi-modal">
+    Upload architecture diagrams for visual threat modeling
+  </Card>
+  <Card title="GitHub Analysis" icon="github" href="/advanced/github-analysis">
+    Analyze GitHub repositories automatically
+  </Card>
+  <Card title="Agentic AI" icon="robot" href="/advanced/agentic-ai">
+    Threat model autonomous AI agents
+  </Card>
+  <Card title="Enterprise Deployment" icon="building" href="/deployment/enterprise">
+    Customize with organizational controls
+  </Card>
+</CardGroup>
+
+## Interactive Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Why is my threat model generic or incomplete?" icon="circle-question">
+    **Solution:** Provide more detailed application context:
+    
+    - Include specific technologies (frameworks, databases, cloud services)
+    - Describe data flows between components
+    - Mention third-party integrations
+    - Specify deployment architecture (cloud provider, container orchestration)
+    - Add compliance requirements (GDPR, HIPAA, PCI DSS)
+    
+    The more context you provide, the more specific and actionable the threats will be.
+  </Accordion>
+  
+  <Accordion title="Which model should I use?" icon="brain">
+    **Recommendations:**
+    
+    - **Best Overall**: OpenAI GPT-5.2 or Anthropic Claude 4.5 Sonnet
+    - **Reasoning/Deep Analysis**: GPT-5.2 Pro, Claude Extended Thinking
+    - **Cost-Effective**: GPT-5 Mini, Claude Haiku 4.5, Google Gemini 2.5 Flash
+    - **Privacy-First**: Local models via Ollama (Llama 3.3 70B, Qwen 2.5)
+    - **Speed**: Groq with Llama 3.3 70B (10-20x faster)
+  </Accordion>
+  
+  <Accordion title="Can I use this for sensitive/classified projects?" icon="lock">
+    **Yes, with precautions:**
+    
+    1. **Use local models** (Ollama/LM Studio) to keep data on-premises
+    2. **Sanitize descriptions**: Remove specific names, IP addresses, proprietary details
+    3. **Review provider policies**: Check data retention and usage policies
+    4. **Enterprise deployment**: Deploy internally with air-gapped configuration
+    
+    See [Data Privacy](/security/data-privacy) for detailed guidance.
+  </Accordion>
+  
+  <Accordion title="How do I improve threat model quality?" icon="sparkles">
+    **Iterative refinement:**
+    
+    1. Review the "Improvement Suggestions" section in the output
+    2. Add missing details to your application description
+    3. Re-generate the threat model with enhanced context
+    4. Use multi-modal analysis to upload architecture diagrams
+    5. For AI applications, specify:
+       - Agent framework (LangChain, LangGraph, Autogen, CrewAI)
+       - Tool/function calling mechanisms
+       - RAG architecture (vector DB, embedding model)
+       - Sandbox/execution environments
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Full Installation Guide" icon="download" href="/installation">
+    Complete setup instructions for all deployment options
+  </Card>
+  <Card title="Core Features" icon="shield-halved" href="/features/threat-modeling">
+    Deep dive into threat modeling capabilities
+  </Card>
+  <Card title="LLM Providers" icon="brain" href="/providers/overview">
+    Compare and configure different AI providers
+  </Card>
+  <Card title="Security Best Practices" icon="lock" href="/security/best-practices">
+    Secure usage and API key management
+  </Card>
+</CardGroup>

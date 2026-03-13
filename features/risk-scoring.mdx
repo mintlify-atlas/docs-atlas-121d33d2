@@ -1,0 +1,294 @@
+---
+title: 'DREAD Risk Scoring'
+description: 'Quantify threat severity with DREAD methodology'
+icon: 'chart-line'
+---
+
+## Overview
+
+DREAD is a risk assessment methodology that quantifies the severity of security threats by scoring five dimensions. STRIDE GPT automatically generates DREAD assessments for all identified threats, helping you prioritize remediation efforts.
+
+## DREAD Dimensions
+
+Each threat is scored on a scale of 1-10 across five categories:
+
+<CardGroup cols={2}>
+  <Card title="Damage Potential" icon="bomb">
+    **What damage could be caused?**
+    
+    - 1-3 (Low): Minor inconvenience or limited data exposure
+    - 4-6 (Medium): Significant data loss or service disruption
+    - 7-10 (High): Complete system compromise, massive data breach
+  </Card>
+  
+  <Card title="Reproducibility" icon="rotate">
+    **How easily can the attack be reproduced?**
+    
+    - 1-3 (Low): Requires rare conditions, hard to replicate
+    - 4-6 (Medium): Reproducible with some effort or specific conditions
+    - 7-10 (High): Always works, easily repeatable
+  </Card>
+  
+  <Card title="Exploitability" icon="hammer">
+    **What skills/resources are needed?**
+    
+    - 1-3 (Low): Requires advanced skills, specialized tools, insider access
+    - 4-6 (Medium): Moderate technical skill, publicly available tools
+    - 7-10 (High): No technical skill required, trivial to exploit
+  </Card>
+  
+  <Card title="Affected Users" icon="users">
+    **How many users are impacted?**
+    
+    - 1-3 (Low): Single user or isolated instances
+    - 4-6 (Medium): Significant subset of users
+    - 7-10 (High): All users or entire system
+  </Card>
+  
+  <Card title="Discoverability" icon="binoculars">
+    **How easily can the vulnerability be found?**
+    
+    - 1-3 (Low): Requires deep code analysis or insider knowledge
+    - 4-6 (Medium): Discoverable through testing or enumeration
+    - 7-10 (High): Obvious through normal use, publicly documented
+  </Card>
+  
+  <Card title="Risk Score" icon="calculator">
+    **Overall severity (average of 5 dimensions)**
+    
+    - 1.0-3.0: Low risk
+    - 3.1-6.0: Medium risk
+    - 6.1-10.0: High risk
+  </Card>
+</CardGroup>
+
+## LLM/Generative AI Scoring Considerations
+
+For AI applications, DREAD scoring accounts for unique characteristics:
+
+### Damage Potential (AI-Specific)
+
+- **Prompt injection**: Complete system compromise or data exfiltration (8-10)
+- **Training data poisoning**: Affects all users persistently (9-10)
+- **Sensitive data disclosure**: PII, credentials, or IP leakage (7-9)
+- **Malicious output generation**: Reputational and legal liability (6-8)
+
+### Reproducibility (AI-Specific)
+
+- **Non-deterministic behavior**: Model temperature and context affect consistency (varies)
+- **Prompt injection**: Success varies by phrasing and model version (5-7)
+- **RAG poisoning**: Requires time for embedding propagation (4-6)
+- **Specific attack phrasing**: May need multi-turn conversations (3-5)
+
+### Exploitability (AI-Specific)
+
+- **Prompt injection**: Requires minimal technical skill (8-10)
+- **Training data poisoning**: Needs access to fine-tuning pipelines (3-5)
+- **Supply chain attacks**: Requires access to trusted model sources (2-4)
+- **Simple malicious input**: Often as easy as crafting a prompt (9-10)
+
+### Affected Users (AI-Specific)
+
+- **Model-level vulnerabilities**: Affect all users of that instance (9-10)
+- **RAG/knowledge base poisoning**: Impacts everyone querying that data (8-10)
+- **Per-user context isolation failures**: Cross-user data exposure (7-9)
+- **Shared prompt templates**: Multiply the blast radius (8-10)
+
+### Discoverability (AI-Specific)
+
+- **Basic prompt injection**: Easily discoverable through experimentation (8-10)
+- **System prompt extraction**: Often trivial with creative prompting (7-9)
+- **Training data extraction**: Requires careful probing (5-7)
+- **Model capabilities**: Often documented or enumerable (6-8)
+
+## Agentic AI Scoring Adjustments
+
+For autonomous agent systems, additional factors influence scoring:
+
+### Architectural Pattern Adjustments
+
+<AccordionGroup>
+  <Accordion title="RAG/Retrieval Systems" icon="database">
+    **Damage Potential**: +1-2 if shared knowledge base across users
+    
+    **Reproducibility**: -1 if retrieval is non-deterministic
+    
+    **Affected Users**: +2-3 for multi-tenant knowledge bases
+    
+    **Discoverability**: +1 if document upload is user-accessible
+  </Accordion>
+  
+  <Accordion title="Multi-Agent Systems" icon="network-wired">
+    **Damage Potential**: +2-3 for cascading/amplification effects
+    
+    **Reproducibility**: -1-2 for complex multi-agent interactions
+    
+    **Affected Users**: +2 for ecosystem-wide attacks
+    
+    **Discoverability**: +1 if agent communication is observable
+  </Accordion>
+  
+  <Accordion title="Code Execution Environments" icon="terminal">
+    **Damage Potential**: +3 if sandbox escape possible (full compromise)
+    
+    **Exploitability**: Varies (-2 for strong isolation, +2 for weak)
+    
+    **Affected Users**: +2-3 if shared infrastructure (co-tenant impact)
+    
+    **Discoverability**: -1 for sophisticated sandbox escapes
+  </Accordion>
+  
+  <Accordion title="Tool/MCP Ecosystems" icon="wrench">
+    **Damage Potential**: +1-2 based on tool permissions (higher for write/execute)
+    
+    **Reproducibility**: +1 if tool behavior is deterministic
+    
+    **Exploitability**: +2 if tools accept unvalidated parameters
+    
+    **Discoverability**: +2 if tool list and capabilities are enumerable
+  </Accordion>
+  
+  <Accordion title="Persistent Memory Systems" icon="memory">
+    **Damage Potential**: +2 if memory affects future sessions
+    
+    **Reproducibility**: -1 if memory retrieval is similarity-based
+    
+    **Affected Users**: +2-3 if memory is shared across users
+    
+    **Discoverability**: +1 if memory contents can be queried directly
+  </Accordion>
+  
+  <Accordion title="Autonomous Operations" icon="robot">
+    **Damage Potential**: +2-3 if actions are irreversible before review
+    
+    **Exploitability**: +1 if human oversight is minimal or bypassable
+    
+    **Affected Users**: Based on scope of autonomous actions
+    
+    **Discoverability**: -1 if attack occurs during low-monitoring periods
+  </Accordion>
+</AccordionGroup>
+
+### Cross-Layer Threat Scoring
+
+<Info>
+  For threats spanning multiple components, consider cumulative risk:
+  - **Damage Potential**: Score the full attack chain, not individual steps
+  - **Reproducibility**: Adjust if multiple steps increase complexity
+  - **Affected Users**: Increase if compromise propagates to shared infrastructure
+</Info>
+
+## DREAD Assessment Output
+
+The generated assessment displays as a table:
+
+| Threat Type | Scenario | Damage Potential | Reproducibility | Exploitability | Affected Users | Discoverability | Risk Score |
+|------------|----------|------------------|-----------------|----------------|----------------|-----------------|------------|
+| Spoofing | Fake OAuth2 provider tricks users | 8 | 6 | 5 | 9 | 7 | **7.00** |
+| Tampering | Prompt injection via RAG document | 9 | 7 | 8 | 10 | 8 | **8.40** |
+| Information Disclosure | System prompt extraction reveals keys | 9 | 8 | 9 | 10 | 9 | **9.00** |
+| Elevation of Privilege | Agent's code execution lacks sandbox | 10 | 6 | 5 | 8 | 4 | **6.60** |
+
+<Note>
+  Risk scores above **7.0** typically warrant immediate attention and remediation.
+</Note>
+
+## Using the Feature
+
+<Steps>
+  <Step title="Generate Threat Model First">
+    DREAD scoring requires an existing threat model. Generate threats in the "Threat Model" tab first.
+  </Step>
+  <Step title="Navigate to DREAD Tab">
+    Switch to the "DREAD" tab in the main interface.
+  </Step>
+  <Step title="Generate Risk Assessment">
+    Click "Generate DREAD Assessment" to score all identified threats. The AI will:
+    - Analyze each threat scenario
+    - Apply scoring criteria appropriate to the application type
+    - Adjust scores based on detected architectural patterns (for agentic apps)
+    - Calculate risk scores
+  </Step>
+  <Step title="Review Scores">
+    Sort threats by risk score to identify highest priorities:
+    - **High risk (6.1-10.0)**: Address immediately
+    - **Medium risk (3.1-6.0)**: Plan remediation
+    - **Low risk (1.0-3.0)**: Monitor or accept
+  </Step>
+  <Step title="Export Results">
+    Download the assessment as Markdown or CSV for reporting and tracking.
+  </Step>
+</Steps>
+
+## Source Code Reference
+
+DREAD assessment is implemented in `dread.py`:
+
+- **`create_dread_assessment_prompt()`** (lines 73-247): Constructs prompts with AI-specific scoring guidance and architectural pattern adjustments
+- **`dread_json_to_markdown()`** (lines 16-69): Converts DREAD JSON to formatted table with calculated risk scores
+- Risk calculation formula (line 43-49): `(Damage + Reproducibility + Exploitability + Affected Users + Discoverability) / 5`
+
+### Model Support
+
+- `get_dread_assessment()` (line 267): OpenAI with GPT-5 reasoning support
+- `get_dread_assessment_google()` (line 318): Google Gemini with thinking mode
+- `get_dread_assessment_anthropic()` (line 471): Claude with extended thinking
+- `get_dread_assessment_groq()` (line 645): Groq models
+- `get_dread_assessment_mistral()` (line 374): Mistral models
+- `get_dread_assessment_ollama()` (line 393): Ollama local models with retry logic
+- `get_dread_assessment_lm_studio()` (line 577): LM Studio with structured schema
+
+## JSON Response Format
+
+```json
+{
+  "Risk Assessment": [
+    {
+      "Threat Type": "Spoofing",
+      "Scenario": "Attacker creates fake OAuth2 provider",
+      "Damage Potential": 8,
+      "Reproducibility": 6,
+      "Exploitability": 5,
+      "Affected Users": 9,
+      "Discoverability": 7
+    }
+  ]
+}
+```
+
+<Note>
+  Risk Score is calculated client-side: `(8 + 6 + 5 + 9 + 7) / 5 = 7.00`
+</Note>
+
+## Best Practices
+
+<Warning>
+  **DREAD scores are estimates, not absolutes**
+  - Scores reflect threat potential, not your specific implementation
+  - Use as a prioritization tool, not the sole security decision factor
+  - Re-assess after implementing mitigations to validate effectiveness
+  - Consider business context (compliance, data sensitivity) when prioritizing
+</Warning>
+
+<Tip>
+  **For accurate risk scoring:**
+  - Provide detailed application context (existing controls, architectures)
+  - Specify user base size and data sensitivity
+  - For agentic apps: describe isolation mechanisms, approval workflows, resource limits
+  - Compare scores across threats within the same application (relative risk)
+  - Use reasoning models (GPT-5, Claude with thinking) for more nuanced scoring
+</Tip>
+
+## Integration with Other Features
+
+<CardGroup cols={3}>
+  <Card title="Threat Model" icon="shield-halved">
+    DREAD scores help prioritize which threats from the threat model to address first.
+  </Card>
+  <Card title="Attack Trees" icon="diagram-project">
+    Focus on defending against high-risk attack paths identified in the tree.
+  </Card>
+  <Card title="Mitigations" icon="shield-check">
+    Generate mitigations for high-risk threats first to maximize security impact.
+  </Card>
+</CardGroup>

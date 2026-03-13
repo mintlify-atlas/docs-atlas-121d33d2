@@ -1,0 +1,156 @@
+---
+title: STRIDE Overview
+description: Understanding the STRIDE threat modeling methodology in STRIDE GPT
+---
+
+## What is STRIDE?
+
+STRIDE is a systematic threat modeling methodology developed by Microsoft that helps identify and categorize potential security risks in software applications. The acronym represents six categories of threats:
+
+- **S**poofing
+- **T**ampering
+- **R**epudiation
+- **I**nformation Disclosure
+- **D**enial of Service
+- **E**levation of Privilege
+
+## How STRIDE GPT Applies the Methodology
+
+STRIDE GPT leverages large language models to automate and enhance traditional STRIDE threat modeling. The tool analyzes application descriptions and generates comprehensive threat assessments by:
+
+### 1. Application Type Detection
+
+STRIDE GPT adapts its analysis based on three application types:
+
+<AccordionGroup>
+  <Accordion title="Traditional Applications">
+    Applies classical STRIDE categories to web applications, APIs, and standard software systems. Focuses on authentication, data flow, network boundaries, and system architecture.
+  </Accordion>
+
+  <Accordion title="Generative AI Applications">
+    Extends STRIDE with LLM-specific threats from the OWASP Top 10 for LLM Applications (LLM01-LLM10). Analyzes prompt injection, training data exposure, and model-specific vulnerabilities.
+  </Accordion>
+
+  <Accordion title="Agentic AI Applications">
+    Combines traditional STRIDE, LLM threats, and agentic-specific risks from OWASP ASI (ASI01-ASI10). Evaluates autonomous actions, tool misuse, multi-agent communication, and memory poisoning.
+  </Accordion>
+</AccordionGroup>
+
+### 2. Threat Generation Process
+
+The threat modeling process follows this workflow:
+
+```mermaid
+graph TD
+    A[Application Description] --> B[Application Type Classification]
+    B --> C[Context Analysis]
+    C --> D[STRIDE Category Analysis]
+    D --> E[Threat Scenario Generation]
+    E --> F[OWASP Mapping]
+    F --> G[Impact Assessment]
+    G --> H[Structured Threat Model]
+```
+
+### 3. Contextual Analysis
+
+STRIDE GPT considers multiple dimensions when analyzing threats:
+
+- **Authentication Methods**: OAuth2, SSO, API keys, multi-factor authentication
+- **Internet Facing**: Public vs. internal applications
+- **Sensitive Data**: PII, credentials, financial data, health information
+- **Technology Stack**: Frontend frameworks, backend languages, databases, cloud providers
+
+## Mapping to Security Properties
+
+Each STRIDE category corresponds to a violated security property:
+
+| STRIDE Category | Security Property Violated | Example Control |
+|-----------------|---------------------------|------------------|
+| Spoofing | Authentication | Multi-factor authentication, certificate validation |
+| Tampering | Integrity | Digital signatures, checksums, input validation |
+| Repudiation | Non-repudiation | Audit logs, signed transactions, timestamps |
+| Information Disclosure | Confidentiality | Encryption, access controls, data classification |
+| Denial of Service | Availability | Rate limiting, load balancing, circuit breakers |
+| Elevation of Privilege | Authorization | Least privilege, role-based access control, sandboxing |
+
+## Multi-Provider Support
+
+STRIDE GPT integrates with multiple AI providers to generate threat models:
+
+<CardGroup cols={3}>
+  <Card title="OpenAI" icon="robot">
+    GPT-5 series with reasoning capabilities for deep threat analysis
+  </Card>
+  <Card title="Anthropic" icon="brain">
+    Claude models with extended thinking for complex scenarios
+  </Card>
+  <Card title="Google AI" icon="google">
+    Gemini models with large context windows
+  </Card>
+  <Card title="Mistral" icon="cloud">
+    Open-weight models for privacy-sensitive deployments
+  </Card>
+  <Card title="Groq" icon="bolt">
+    High-speed inference for rapid threat assessment
+  </Card>
+  <Card title="Local Models" icon="server">
+    Ollama and LM Studio for air-gapped environments
+  </Card>
+</CardGroup>
+
+## Output Formats
+
+STRIDE GPT produces multiple threat model outputs:
+
+### JSON Structure
+
+```json
+{
+  "threat_model": [
+    {
+      "Threat Type": "Spoofing",
+      "Scenario": "An attacker could create a fake OAuth2 provider...",
+      "Potential Impact": "Credential theft leading to account compromise",
+      "OWASP_LLM": "LLM01",
+      "OWASP_ASI": null
+    }
+  ],
+  "improvement_suggestions": [
+    "Provide details about authentication token validation mechanisms",
+    "Clarify session management and timeout policies"
+  ]
+}
+```
+
+### Markdown Table
+
+Threats are rendered in an interactive table format showing:
+- Threat category (STRIDE)
+- Specific scenario
+- Potential business and technical impact
+- OWASP mappings (for AI applications)
+
+## Iterative Refinement
+
+STRIDE GPT provides improvement suggestions to help you:
+
+- Identify missing architectural details
+- Clarify ambiguous authentication flows
+- Specify data flow and trust boundaries
+- Add technology stack information
+- Detail sensitive data handling procedures
+
+<Tip>
+  The more detailed your application description, the more accurate and comprehensive the threat model will be. Include architecture diagrams, technology choices, and data flows for best results.
+</Tip>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Threat Categories" icon="shield-halved" href="/reference/threat-categories">
+    Deep dive into each STRIDE category with examples
+  </Card>
+  <Card title="OWASP Integration" icon="lock" href="/reference/owasp-llm-top-10">
+    Learn about AI-specific threat mappings
+  </Card>
+</CardGroup>

@@ -1,0 +1,179 @@
+---
+title: 'Agentic AI Applications'
+description: 'Threat modeling for autonomous AI agents with OWASP ASI integration'
+icon: 'robot'
+---
+
+## Overview
+
+STRIDE GPT provides specialized threat modeling for **Agentic AI applications** - systems where AI agents have autonomy to take actions, use tools, and make decisions. These applications face unique security challenges beyond traditional LLM applications.
+
+## OWASP Top 10 for Agentic Applications
+
+When you select "Agentic AI application" as your application type, STRIDE GPT analyzes threats using both:
+- **OWASP LLM Top 10** (LLM01-LLM10) - Foundation model risks
+- **OWASP ASI Top 10** (ASI01-ASI10) - Agentic-specific risks
+
+### ASI Threat Categories
+
+The tool maps these agentic threats to STRIDE categories:
+
+#### Spoofing
+- **ASI07 - Insecure Inter-Agent Communication**: Spoofed agent identities, fake agents joining multi-agent systems
+- **ASI04 - Agentic Supply Chain Vulnerabilities**: Malicious MCP servers or tool providers impersonating legitimate ones
+- Fake tool responses injected into agent context
+
+#### Tampering
+- **ASI06 - Memory and Context Poisoning**: RAG poisoning, manipulated agent memory/state, cross-session contamination
+- **ASI01 - Agent Goal Hijack**: Prompt injection via poisoned documents, emails, or user inputs that alter agent objectives
+- **ASI07**: Message tampering in inter-agent communication channels
+
+#### Repudiation
+- **ASI09 - Human-Agent Trust Exploitation**: Agent actions that circumvent audit trails by exploiting user over-trust
+- Untraceable autonomous agent decisions due to insufficient logging
+- Gaps in agent decision audit logs making forensics impossible
+
+#### Information Disclosure
+- **ASI06**: Context window leakage exposing sensitive data from previous sessions, cross-tenant data exposure
+- **ASI01**: Prompt injection attacks leading to data exfiltration via crafted outputs
+- Sensitive credentials or data exposed through agent tool call logs or persistent memory
+
+#### Denial of Service
+- **ASI08 - Cascading Failures**: Error propagation across agent chains causing system-wide outages
+- Agent loop attacks where malicious input causes infinite reasoning cycles
+- Resource exhaustion through repeated expensive tool invocations or runaway code execution
+
+#### Elevation of Privilege
+- **ASI02 - Tool Misuse and Exploitation**: Over-privileged tools executing destructive commands, unvalidated tool inputs
+- **ASI03 - Identity and Privilege Abuse**: Cached credential misuse, confused deputy attacks, cross-agent delegation abuse
+- **ASI05 - Unexpected Code Execution**: Unsafe eval/exec of generated code, shell injection, sandbox escape
+- **ASI10 - Rogue Agents**: Agents persisting beyond intended lifecycle, impersonating other agents or users
+
+## Architectural Pattern Detection
+
+STRIDE GPT automatically detects architectural patterns in your application description and generates pattern-specific threats:
+
+### 1. RAG / Retrieval Systems
+
+**Detection keywords**: RAG, retrieval, vector databases, embeddings, knowledge bases, document ingestion, Pinecone, Weaviate, ChromaDB, FAISS
+
+**Generated threats include**:
+- Vector store poisoning (malicious documents injected into knowledge base)
+- Embedding manipulation (adversarial content designed to surface in retrieval)
+- Cross-tenant data leakage in multi-tenant RAG
+- Stale/poisoned index threats from incremental updates
+
+### 2. Multi-Agent Systems
+
+**Detection keywords**: Multiple agents, agent orchestration, agent-to-agent communication, CrewAI, AutoGen, LangGraph, swarms, hierarchical agents
+
+**Generated threats include**:
+- Agent impersonation (malicious agent posing as trusted agent)
+- Inter-agent message tampering
+- Malicious agent injection into the ecosystem
+- Goal conflicts and unintended emergent behaviors
+- Cascading failure propagation across agent chains
+
+### 3. Code Execution / Sandboxing
+
+**Detection keywords**: Code generation, code execution, REPL, interpreter, sandbox, Docker, containers, executing generated code
+
+**Generated threats include**:
+- Sandbox escape
+- Container breakout (if containerized)
+- Resource exhaustion via generated code (fork bombs, infinite loops)
+- Filesystem/network access beyond intended scope
+- Malicious dependency installation
+
+### 4. Tool/Plugin Ecosystems
+
+**Detection keywords**: MCP servers, plugins, tools, function calling, external APIs, third-party integrations
+
+**Generated threats include**:
+- Malicious tool provider (tool returning poisoned data)
+- Tool impersonation (fake tool masquerading as legitimate)
+- Supply chain attacks via compromised tool packages
+- Confused deputy attacks (agent tricked into misusing legitimate tools)
+
+### 5. Persistent Memory / State
+
+**Detection keywords**: Memory, conversation history, session persistence, long-term memory, memory stores, context carried across sessions
+
+**Generated threats include**:
+- Memory poisoning (past interactions corrupting future behavior)
+- Cross-session data leakage
+- Memory extraction attacks (retrieving other users' context)
+- State manipulation to alter agent personality/goals over time
+
+### 6. Fine-Tuned / Custom Models
+
+**Detection keywords**: Fine-tuning, custom training, LoRA, adapters, proprietary models
+
+**Generated threats include**:
+- Training data poisoning
+- Backdoor trigger injection during fine-tuning
+- Model supply chain threats (compromised base model or training pipeline)
+- Intellectual property extraction from fine-tuned model
+
+## Cross-Layer Threat Analysis
+
+For agentic applications, STRIDE GPT generates threats that cascade across system boundaries:
+
+- How data poisoning (in retrieval/RAG) affects agent decision-making and tool usage
+- How a compromised tool provider affects foundation model outputs or agent memory
+- How agent ecosystem attacks lead to infrastructure compromise
+- How observability gaps hide attack progression across components
+
+## Example Threat Model Output
+
+When analyzing an agentic application, you'll receive threats with both OWASP LLM and ASI codes:
+
+```json
+{
+  "threat_model": [
+    {
+      "Threat Type": "Spoofing",
+      "Scenario": "An attacker injects malicious instructions into a document processed by the agent, causing it to impersonate a legitimate service when responding to users.",
+      "Potential Impact": "Users may trust fraudulent communications, leading to credential theft or financial loss.",
+      "OWASP_LLM": "LLM01",
+      "OWASP_ASI": "ASI01"
+    },
+    {
+      "Threat Type": "Elevation of Privilege",
+      "Scenario": "The agent's code execution capability lacks proper sandboxing, allowing generated code to access the host filesystem and escalate privileges.",
+      "Potential Impact": "Complete system compromise and lateral movement.",
+      "OWASP_LLM": "LLM05",
+      "OWASP_ASI": "ASI05"
+    }
+  ],
+  "improvement_suggestions": [
+    "Provide details about how agent memory/state is persisted and protected.",
+    "Describe the validation mechanisms for external tool responses.",
+    "Detail the sandboxing mechanisms for any code execution capabilities."
+  ]
+}
+```
+
+## Best Practices
+
+For the most comprehensive agentic threat model:
+
+1. **Specify your agent framework** (LangChain, CrewAI, AutoGen, custom)
+2. **Describe tool validation** and output sanitization approaches
+3. **Detail sandbox/isolation mechanisms** if code execution is involved
+4. **Explain memory persistence** for long-running agents
+5. **Document inter-agent communication** protocols in multi-agent systems
+6. **Include circuit breakers** and rate limiting for agent loops
+7. **Describe audit logging** for agent decisions and tool invocations
+8. **Define human escalation paths** and approval workflows
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="GenAI Applications" icon="sparkles" href="/advanced/genai-applications">
+    Threat modeling for standard LLM-powered applications
+  </Card>
+  <Card title="Multi-Modal Analysis" icon="image" href="/advanced/multi-modal">
+    Analyze architecture diagrams with vision models
+  </Card>
+</CardGroup>

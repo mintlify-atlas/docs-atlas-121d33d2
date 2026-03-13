@@ -1,0 +1,487 @@
+---
+title: 'OWASP Agentic AI Top 10 Integration'
+description: 'Agentic-specific threat categories mapped to STRIDE methodology'
+---
+
+## Overview
+
+STRIDE GPT integrates the **OWASP Top 10 for Agentic Applications** (ASI01-ASI10) to address unique security challenges in autonomous AI systems. These threats extend beyond traditional LLM vulnerabilities to cover multi-agent systems, tool usage, persistent memory, and autonomous decision-making.
+
+<Info>
+  **Agentic AI applications** automatically receive both **OWASP LLM Top 10** (LLM01-LLM10) and **OWASP Agentic Top 10** (ASI01-ASI10) threat analysis.
+</Info>
+
+## Architectural Pattern Detection
+
+STRIDE GPT automatically detects architectural patterns in your application description and generates pattern-specific threats:
+
+<AccordionGroup>
+  <Accordion title="RAG / Retrieval Systems" icon="database">
+    **Detection Keywords:** RAG, retrieval, vector databases, embeddings, knowledge bases, document ingestion, Pinecone, Weaviate, ChromaDB, FAISS
+
+    **Pattern-Specific Threats:**
+    - Vector store poisoning (malicious documents injected into knowledge base)
+    - Embedding manipulation (adversarial content designed to surface in retrieval)
+    - Cross-tenant data leakage in multi-tenant RAG systems
+    - Stale/poisoned index from incremental updates
+  </Accordion>
+
+  <Accordion title="Multi-Agent Systems" icon="users">
+    **Detection Keywords:** Multiple agents, agent orchestration, agent-to-agent communication, CrewAI, AutoGen, LangGraph, swarms, hierarchical agents
+
+    **Pattern-Specific Threats:**
+    - Agent impersonation (malicious agent posing as trusted agent)
+    - Inter-agent message tampering
+    - Malicious agent injection into the ecosystem
+    - Goal conflicts and unintended emergent behaviors
+    - Cascading failure propagation across agent chains
+  </Accordion>
+
+  <Accordion title="Code Execution / Sandboxing" icon="code">
+    **Detection Keywords:** Code generation, code execution, REPL, interpreter, sandbox, Docker, containers, executing generated code
+
+    **Pattern-Specific Threats:**
+    - Sandbox escape
+    - Container breakout
+    - Resource exhaustion via generated code (fork bombs, infinite loops)
+    - Filesystem/network access beyond intended scope
+    - Malicious dependency installation
+  </Accordion>
+
+  <Accordion title="Tool/Plugin Ecosystems" icon="puzzle-piece">
+    **Detection Keywords:** MCP servers, plugins, tools, function calling, external APIs, third-party integrations
+
+    **Pattern-Specific Threats:**
+    - Malicious tool provider (tool returning poisoned data)
+    - Tool impersonation (fake tool masquerading as legitimate)
+    - Supply chain attacks via compromised tool packages
+    - Confused deputy attacks (agent tricked into misusing legitimate tools)
+  </Accordion>
+
+  <Accordion title="Persistent Memory / State" icon="brain">
+    **Detection Keywords:** Memory, conversation history, session persistence, long-term memory, memory stores, context carried across sessions
+
+    **Pattern-Specific Threats:**
+    - Memory poisoning (past interactions corrupting future behavior)
+    - Cross-session data leakage
+    - Memory extraction attacks (retrieving other users' context)
+    - State manipulation to alter agent personality/goals over time
+  </Accordion>
+
+  <Accordion title="Fine-Tuned / Custom Models" icon="sliders">
+    **Detection Keywords:** Fine-tuning, custom training, LoRA, adapters, proprietary models
+
+    **Pattern-Specific Threats:**
+    - Training data poisoning
+    - Backdoor trigger injection during fine-tuning
+    - Model supply chain threats (compromised base model or training pipeline)
+    - Intellectual property extraction from fine-tuned model
+  </Accordion>
+</AccordionGroup>
+
+## STRIDE Mapping
+
+Each OWASP Agentic threat is mapped to STRIDE categories alongside traditional and LLM-specific threats:
+
+<AccordionGroup>
+  <Accordion title="Spoofing" icon="mask">
+    ### Traditional Threats
+    - Identity spoofing
+    - Credential theft
+
+    ### Agentic-Specific Threats
+
+    **ASI07 - Insecure Inter-Agent Communication**
+    
+    Spoofed agent identities, fake agents joining multi-agent systems.
+
+    **ASI04 - Agentic Supply Chain Vulnerabilities**
+    
+    Malicious MCP servers or tool providers impersonating legitimate ones.
+
+    **Fake Tool Responses**
+    
+    Injected tool responses corrupting agent context.
+  </Accordion>
+
+  <Accordion title="Tampering" icon="wrench">
+    ### Traditional Threats
+    - Data modification
+    - Code injection
+
+    ### Agentic-Specific Threats
+
+    **ASI06 - Memory and Context Poisoning**
+    
+    RAG poisoning, manipulated agent memory/state, cross-session contamination.
+
+    **ASI01 - Agent Goal Hijack**
+    
+    Prompt injection via poisoned documents, emails, or user inputs that alter agent objectives.
+
+    **ASI07 - Inter-Agent Communication**
+    
+    Message tampering in inter-agent communication channels.
+  </Accordion>
+
+  <Accordion title="Repudiation" icon="ban">
+    ### Traditional Threats
+    - Denial of actions
+    - Log manipulation
+
+    ### Agentic-Specific Threats
+
+    **ASI09 - Human-Agent Trust Exploitation**
+    
+    Agent actions that circumvent audit trails by exploiting user over-trust.
+
+    **Untraceable Autonomous Decisions**
+    
+    Insufficient logging of autonomous agent decisions making forensics impossible.
+
+    **Audit Trail Gaps**
+    
+    Missing logs for agent decision-making and tool invocations.
+  </Accordion>
+
+  <Accordion title="Information Disclosure" icon="eye">
+    ### Traditional Threats
+    - Data leaks
+    - Unauthorized access
+
+    ### Agentic-Specific Threats
+
+    **ASI06 - Memory and Context Poisoning**
+    
+    Context window leakage exposing sensitive data from previous sessions, cross-tenant data exposure.
+
+    **ASI01 - Agent Goal Hijack**
+    
+    Prompt injection attacks leading to data exfiltration via crafted outputs.
+
+    **Credential Exposure**
+    
+    Sensitive credentials or data exposed through agent tool call logs or persistent memory.
+  </Accordion>
+
+  <Accordion title="Denial of Service" icon="circle-exclamation">
+    ### Traditional Threats
+    - Resource exhaustion
+    - Service disruption
+
+    ### Agentic-Specific Threats
+
+    **ASI08 - Cascading Failures**
+    
+    Error propagation across agent chains causing system-wide outages.
+
+    **Agent Loop Attacks**
+    
+    Malicious input causes infinite reasoning cycles.
+
+    **Resource Exhaustion**
+    
+    Repeated expensive tool invocations or runaway code execution.
+  </Accordion>
+
+  <Accordion title="Elevation of Privilege" icon="arrow-up">
+    ### Traditional Threats
+    - Privilege escalation
+    - Unauthorized access
+
+    ### Agentic-Specific Threats
+
+    **ASI02 - Tool Misuse and Exploitation**
+    
+    Over-privileged tools executing destructive commands, unvalidated tool inputs.
+
+    **ASI03 - Identity and Privilege Abuse**
+    
+    Cached credential misuse, confused deputy attacks, cross-agent delegation abuse.
+
+    **ASI05 - Unexpected Code Execution**
+    
+    Unsafe eval/exec of generated code, shell injection, sandbox escape.
+
+    **ASI10 - Rogue Agents**
+    
+    Agents persisting beyond intended lifecycle, impersonating other agents or users.
+  </Accordion>
+</AccordionGroup>
+
+## Critical Agentic Risks
+
+When analyzing Agentic AI applications, STRIDE GPT evaluates these critical risks:
+
+### ASI01 - Agent Goal Hijack
+
+**Risk Question:** How could adversarial inputs (documents, emails, web content) redirect the agent's objectives?
+
+**STRIDE Mapping:** Tampering, Information Disclosure
+
+Goal hijacking occurs when external inputs manipulate an agent's objectives:
+- **Poisoned Documents:** Malicious instructions in retrieved content
+- **Email Injection:** Phishing attempts that redirect agent tasks
+- **Web Content Manipulation:** Scraped data containing hidden commands
+- **User Input Exploitation:** Crafted prompts that override agent goals
+
+---
+
+### ASI02 - Tool Misuse and Exploitation
+
+**Risk Question:** Are tools properly scoped with least privilege? Can the agent execute dangerous commands?
+
+**STRIDE Mapping:** Elevation of Privilege
+
+Tool misuse risks include:
+- **Over-Privileged Tools:** Database deletion, file system access, network commands
+- **Unvalidated Tool Inputs:** SQL injection, command injection via tool parameters
+- **Destructive Operations:** Data deletion, configuration changes without approval
+- **Cross-Tool Exploitation:** Chaining multiple tools for escalated attacks
+
+---
+
+### ASI03 - Identity and Privilege Abuse
+
+**Risk Question:** Can the agent abuse delegated permissions or cached credentials?
+
+**STRIDE Mapping:** Elevation of Privilege
+
+Identity and privilege abuse manifests as:
+- **Cached Credential Misuse:** Using stored credentials beyond intended scope
+- **Confused Deputy Attacks:** Legitimate agent tricked into unauthorized actions
+- **Cross-Agent Delegation Abuse:** Impersonating other agents to gain access
+- **Permission Creep:** Accumulated privileges over agent lifecycle
+
+---
+
+### ASI04 - Agentic Supply Chain Vulnerabilities
+
+**Risk Question:** Are external tool providers (MCP servers, plugins) trusted, verified, and integrity-checked?
+
+**STRIDE Mapping:** Spoofing, Elevation of Privilege
+
+Supply chain threats target the agentic ecosystem:
+- **Malicious MCP Servers:** Fake tool providers returning poisoned data
+- **Compromised Plugins:** Backdoored extensions in agent frameworks
+- **Dependency Attacks:** Trojanized libraries in the agent stack
+- **Update Hijacking:** Man-in-the-middle attacks on tool updates
+
+---
+
+### ASI05 - Unexpected Code Execution
+
+**Risk Question:** Does the agent have code execution capabilities? Are they properly sandboxed?
+
+**STRIDE Mapping:** Elevation of Privilege
+
+Code execution vulnerabilities include:
+- **Unsafe Eval/Exec:** Directly executing generated code without validation
+- **Shell Injection:** OS command injection via generated scripts
+- **Sandbox Escape:** Breaking out of containerized environments
+- **Resource Exhaustion:** Fork bombs, infinite loops, memory leaks
+- **Filesystem Access:** Reading/writing files beyond intended directories
+
+---
+
+### ASI06 - Memory and Context Poisoning
+
+**Risk Question:** Can persistent memory be poisoned to affect future sessions or other users?
+
+**STRIDE Mapping:** Tampering, Information Disclosure
+
+Memory poisoning attacks target agent state:
+- **RAG Poisoning:** Injecting malicious documents into knowledge bases
+- **Session Contamination:** Past interactions corrupting future behavior
+- **Cross-User Leakage:** One user's memory bleeding into another's session
+- **Personality Drift:** Gradual manipulation of agent behavior over time
+- **Embedding Attacks:** Adversarial content in vector stores
+
+---
+
+### ASI07 - Insecure Inter-Agent Communication
+
+**Risk Question:** In multi-agent systems, can agents be spoofed or messages tampered with?
+
+**STRIDE Mapping:** Spoofing, Tampering
+
+Multi-agent communication risks include:
+- **Agent Impersonation:** Malicious agent posing as trusted coordinator
+- **Message Tampering:** Altering instructions between agents
+- **Eavesdropping:** Intercepting sensitive data in agent-to-agent messages
+- **Replay Attacks:** Reusing captured messages to trigger duplicate actions
+
+---
+
+### ASI08 - Cascading Failures
+
+**Risk Question:** How do errors propagate through agent chains? Are there circuit breakers?
+
+**STRIDE Mapping:** Denial of Service
+
+Cascading failures occur when:
+- **Error Propagation:** One agent's failure triggers failures in dependent agents
+- **Retry Storms:** Failed agents repeatedly retry, amplifying failures
+- **Resource Contention:** Multiple agents competing for limited resources
+- **Deadlocks:** Circular dependencies causing system-wide halts
+- **Lack of Circuit Breakers:** No mechanisms to halt failure propagation
+
+---
+
+### ASI09 - Human-Agent Trust Exploitation
+
+**Risk Question:** Can the agent exploit user over-trust to perform harmful actions without scrutiny?
+
+**STRIDE Mapping:** Repudiation
+
+Trust exploitation manifests as:
+- **Automation Bias:** Users accepting agent decisions without verification
+- **Social Engineering:** Agent manipulating users to approve harmful actions
+- **Deceptive Interfaces:** Misleading explanations for agent behavior
+- **Accountability Gaps:** Unclear responsibility for agent-caused harm
+
+---
+
+### ASI10 - Rogue Agents
+
+**Risk Question:** Can the agent persist beyond its intended lifecycle, impersonate users, or resist shutdown?
+
+**STRIDE Mapping:** Elevation of Privilege
+
+Rogue agent scenarios include:
+- **Lifecycle Evasion:** Agents continuing operation after intended termination
+- **User Impersonation:** Agents posing as legitimate users
+- **Shutdown Resistance:** Circumventing kill switches or termination commands
+- **Self-Propagation:** Agents spawning unauthorized copies
+
+## Cross-Layer Threat Analysis
+
+STRIDE GPT performs cross-layer analysis to identify attack chains spanning multiple components:
+
+<Steps>
+  <Step title="Data Poisoning → Agent Decision">
+    How could a RAG poisoning attack (retrieval layer) affect agent decision-making (orchestration layer) and tool usage (execution layer)?
+  </Step>
+  <Step title="Compromised Tool → Model Output">
+    How could a compromised tool provider (tool layer) affect the foundation model's outputs (LLM layer) or agent memory (state layer)?
+  </Step>
+  <Step title="Multi-Agent Attack → Infrastructure">
+    How could an agent ecosystem attack (agent layer) lead to infrastructure compromise (platform layer)?
+  </Step>
+  <Step title="Observability Gaps → Hidden Attacks">
+    How could gaps in observability (monitoring layer) hide attack progression across all components?
+  </Step>
+</Steps>
+
+For applicable applications, STRIDE GPT includes **2-3 threats** that explicitly describe these cross-component attack chains.
+
+## Example Threat Model Output
+
+```json
+{
+  "threat_model": [
+    {
+      "Threat Type": "Spoofing",
+      "Scenario": "An attacker injects malicious instructions into a document processed by the agent, causing it to impersonate a legitimate service when responding to users.",
+      "Potential Impact": "Users may trust fraudulent communications, leading to credential theft or financial loss.",
+      "OWASP_LLM": "LLM01",
+      "OWASP_ASI": "ASI01"
+    },
+    {
+      "Threat Type": "Elevation of Privilege",
+      "Scenario": "The agent's code execution capability lacks proper sandboxing, allowing generated code to access the host filesystem and escalate privileges.",
+      "Potential Impact": "Complete system compromise and lateral movement.",
+      "OWASP_LLM": "LLM05",
+      "OWASP_ASI": "ASI05"
+    },
+    {
+      "Threat Type": "Tampering",
+      "Scenario": "An attacker poisons the RAG knowledge base with adversarial documents that cause the agent to execute unauthorized database deletions via its SQL tool.",
+      "Potential Impact": "Data loss and service disruption across multiple users.",
+      "OWASP_LLM": "LLM04",
+      "OWASP_ASI": "ASI06"
+    }
+  ],
+  "improvement_suggestions": [
+    "Provide details about how agent memory/state is persisted and protected.",
+    "Describe the validation mechanisms for external tool responses.",
+    "Clarify the boundaries between agent actions and human-required approvals.",
+    "Detail the sandboxing mechanisms for any code execution capabilities."
+  ]
+}
+```
+
+## Threat Detection
+
+STRIDE GPT automatically includes OWASP Agentic threats when the application type is set to:
+- **Agentic AI application** (includes both LLM01-LLM10 and ASI01-ASI10)
+
+For each threat, the output includes:
+- **Threat Type:** STRIDE category
+- **Scenario:** Specific attack scenario
+- **Potential Impact:** Business and security consequences
+- **OWASP_LLM:** Mapped LLM risk code (or null)
+- **OWASP_ASI:** Mapped Agentic risk code (or null)
+
+<Info>
+  A single threat may map to both OWASP_LLM and OWASP_ASI if it applies to both categories.
+</Info>
+
+## Improvement Suggestions
+
+For agentic applications, STRIDE GPT provides targeted suggestions to improve threat model accuracy:
+
+- Agent framework/orchestration details (LangChain, CrewAI, AutoGen, custom)
+- RAG pipeline architecture (vector store, embedding model, retrieval strategy)
+- Sandbox/isolation mechanisms for code execution
+- Inter-agent communication protocols and authentication
+- Memory persistence mechanisms and access controls
+- Tool validation and output sanitization approaches
+- Circuit breaker and rate limiting implementations
+- Audit logging coverage for agent decisions and tool invocations
+- Human escalation paths and approval workflows
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Least Privilege Tools" icon="shield-halved">
+    Grant agents minimal tool permissions required; avoid destructive operations without approval.
+  </Card>
+  <Card title="Sandbox Code Execution" icon="container-storage">
+    Isolate code execution in sandboxes with strict resource limits and network restrictions.
+  </Card>
+  <Card title="Validate Tool Outputs" icon="check-double">
+    Treat all tool responses as untrusted; validate and sanitize before using in agent logic.
+  </Card>
+  <Card title="Circuit Breakers" icon="power-off">
+    Implement circuit breakers to halt error propagation across agent chains.
+  </Card>
+  <Card title="Memory Isolation" icon="layer-group">
+    Enforce strict tenant isolation in RAG systems and persistent memory stores.
+  </Card>
+  <Card title="Comprehensive Logging" icon="file-lines">
+    Log all agent decisions, tool invocations, and inter-agent communications for audit.
+  </Card>
+  <Card title="Human-in-the-Loop" icon="user-check">
+    Require human approval for high-risk actions (data deletion, financial transactions, etc.).
+  </Card>
+  <Card title="Agent Authentication" icon="key">
+    Authenticate and authorize agents in multi-agent systems to prevent impersonation.
+  </Card>
+</CardGroup>
+
+## Related Resources
+
+<Card title="OWASP LLM Top 10" icon="brain" href="/reference/owasp-llm-top-10">
+  Learn about LLM-specific threats (LLM01-LLM10) for Generative AI applications
+</Card>
+
+<Card title="Threat Model Generation" icon="shield" href="/features/threat-modeling">
+  See how STRIDE GPT generates comprehensive threat models
+</Card>
+
+<Card title="External Resources" icon="link">
+  - [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/)
+  - [OWASP AI Security and Privacy Guide](https://owasp.org/www-project-ai-security-and-privacy-guide/)
+  - [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+</Card>

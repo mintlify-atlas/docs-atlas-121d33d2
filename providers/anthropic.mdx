@@ -1,0 +1,360 @@
+---
+title: "Anthropic Provider"
+description: "Configure Claude models including Claude 4.5 with Extended Thinking"
+---
+
+## Overview
+
+Anthropic's Claude models are known for their nuanced understanding, strong reasoning capabilities, and excellent performance on complex analytical tasks. Claude 4.5 series includes Sonnet, Opus, and Haiku variants, with optional Extended Thinking mode.
+
+<Note>
+  Claude's Extended Thinking mode enables deeper reasoning by allocating additional tokens for internal thinking, similar to OpenAI's GPT-5 reasoning models.
+</Note>
+
+## Available Models
+
+<AccordionGroup>
+  <Accordion title="claude-sonnet-4-5-20250929" icon="balance-scale" defaultOpen>
+    **Best for:** Balanced performance and cost
+    
+    - **Context:** 64K default, up to 200K tokens
+    - **Extended Thinking:** ✓ Supported
+    - **Vision:** Full multi-modal support
+    - **Best Use:** General-purpose threat modeling, most applications
+    - **Performance:** Excellent quality/speed/cost balance
+  </Accordion>
+  
+  <Accordion title="claude-opus-4-5-20251101" icon="star">
+    **Best for:** Maximum capability and intelligence
+    
+    - **Context:** 64K default, up to 200K tokens
+    - **Extended Thinking:** ✓ Supported
+    - **Vision:** Full multi-modal support
+    - **Best Use:** Complex agentic systems, critical infrastructure
+    - **Performance:** Highest quality, slower, higher cost
+  </Accordion>
+  
+  <Accordion title="claude-haiku-4-5-20251001" icon="bolt">
+    **Best for:** Speed and cost efficiency
+    
+    - **Context:** 64K default, up to 200K tokens
+    - **Extended Thinking:** ✓ Supported
+    - **Vision:** Full multi-modal support
+    - **Best Use:** Rapid iteration, smaller applications, high-volume processing
+    - **Performance:** Fastest, most cost-effective
+  </Accordion>
+</AccordionGroup>
+
+## Configuration
+
+### 1. Get an API Key
+
+<Steps>
+  <Step title="Create Anthropic Account">
+    Visit [Anthropic Console](https://console.anthropic.com/) and create an account.
+  </Step>
+  
+  <Step title="Navigate to API Keys">
+    Go to [API Keys section](https://console.anthropic.com/settings/keys) in your account settings.
+  </Step>
+  
+  <Step title="Create New Key">
+    Click **Create Key**, give it a name, and copy the key immediately.
+  </Step>
+  
+  <Step title="Add Credits">
+    Add credits or a payment method in [Billing settings](https://console.anthropic.com/settings/billing).
+  </Step>
+</Steps>
+
+<Warning>
+  Anthropic API keys start with `sk-ant-`. Store them securely and never commit to version control.
+</Warning>
+
+### 2. Configure in STRIDE GPT
+
+#### Option A: UI Configuration
+
+1. Open STRIDE GPT in your browser
+2. In the sidebar, select **Anthropic API** from the model provider dropdown
+3. Enter your API key in the **Anthropic API key** field
+4. Select your preferred model (e.g., `claude-sonnet-4-5-20250929`)
+5. (Optional) Enable **Extended Thinking** checkbox
+6. (Optional) Adjust the **Maximum token limit** in Advanced Settings
+
+#### Option B: Environment Variables
+
+Create or edit `.env` in the STRIDE GPT root directory:
+
+```bash
+# Anthropic Configuration
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+The key will be automatically loaded on startup.
+
+### 3. Extended Thinking Mode
+
+<Accordion title="What is Extended Thinking?" icon="brain">
+  Extended Thinking allocates additional tokens for Claude to "think" before responding:
+  
+  - **Budget:** 16,000 thinking tokens
+  - **Total tokens:** Up to 48,000 (thinking + output)
+  - **Behavior:** Similar to OpenAI's GPT-5 reasoning
+  - **Trade-off:** Slower responses, higher cost, better quality
+  
+  **When to Enable:**
+  - Complex agentic AI systems
+  - Multi-layered security architectures
+  - Critical infrastructure threat modeling
+  - When you need maximum analytical depth
+  
+  **When to Disable:**
+  - Simple web applications
+  - Rapid iteration during development
+  - Cost-sensitive scenarios
+  - When speed matters more than depth
+</Accordion>
+
+<Note>
+  Extended Thinking mode is enabled via a checkbox in the STRIDE GPT sidebar when Anthropic API is selected. It applies to all Claude 4.5 models.
+</Note>
+
+## Features
+
+### Vision / Multi-Modal Analysis
+
+All Claude 4.5 models support image analysis:
+
+<Steps>
+  <Step title="Upload Architecture Diagram">
+    In the **Threat Model** tab, click the file uploader and select a diagram (JPG, PNG).
+  </Step>
+  
+  <Step title="Automatic Analysis">
+    Claude analyzes the image and extracts:
+    - System components and data flows
+    - Trust boundaries and integration points
+    - Technologies and security controls
+  </Step>
+  
+  <Step title="Enhanced Threat Model">
+    The analysis is incorporated into your threat model with Claude's nuanced understanding.
+  </Step>
+</Steps>
+
+### Long Context Windows
+
+Claude 4.5 supports up to 200K token context:
+
+- Analyze large GitHub repositories (configurable limit)
+- Process extensive architecture documentation
+- Maintain context across complex multi-component systems
+
+**Token Management:**
+- Default: 64K tokens (recommended for most use cases)
+- Maximum: 200K tokens (for very large inputs)
+- Adjust in **Advanced Settings** sidebar
+
+### Model Selection Guidance
+
+<CardGroup cols={2}>
+  <Card title="For Most Users" icon="circle-check">
+    **claude-sonnet-4-5-20250929**
+    
+    Best balance of quality, speed, and cost
+  </Card>
+  <Card title="Maximum Quality" icon="trophy">
+    **claude-opus-4-5-20251101**
+    
+    Most comprehensive analysis
+  </Card>
+  <Card title="Speed & Cost" icon="gauge-high">
+    **claude-haiku-4-5-20251001**
+    
+    Rapid generation, cost-effective
+  </Card>
+  <Card title="Complex Systems" icon="brain">
+    **Sonnet/Opus + Extended Thinking**
+    
+    Deep reasoning for critical apps
+  </Card>
+</CardGroup>
+
+## Pricing Considerations
+
+<Note>
+  Current pricing (as of March 2026):
+  
+  **Standard Mode:**
+  - **Sonnet**: ~$3/1M input, ~$15/1M output tokens
+  - **Opus**: ~$15/1M input, ~$75/1M output tokens
+  - **Haiku**: ~$0.80/1M input, ~$4/1M output tokens
+  
+  **Extended Thinking:**
+  - Thinking tokens billed at input rate
+  - Adds ~16K tokens per request
+  - Approximately doubles token usage
+  
+  Check [Anthropic Pricing](https://anthropic.com/pricing) for current rates.
+</Note>
+
+**Cost Optimization Tips:**
+
+1. Use **Haiku** for development and testing
+2. Use **Sonnet** (without Extended Thinking) for production
+3. Enable **Extended Thinking** only for complex/critical systems
+4. Use **Opus** sparingly for highest-stakes threat models
+5. Adjust token limits to avoid over-scanning large repos
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Error: Invalid API Key" icon="key">
+    **Causes:**
+    - Key copied incorrectly
+    - Key format wrong (should start with `sk-ant-`)
+    - Key deleted from Anthropic Console
+    
+    **Solution:**
+    Generate a new key from [Anthropic Console](https://console.anthropic.com/settings/keys).
+  </Accordion>
+  
+  <Accordion title="Error: Rate Limit Exceeded" icon="clock">
+    **Causes:**
+    - API tier limits exceeded
+    - Too many concurrent requests
+    
+    **Solution:**
+    - Wait 60 seconds and retry
+    - Check [Usage Dashboard](https://console.anthropic.com/settings/usage)
+    - Upgrade to higher tier if needed
+  </Accordion>
+  
+  <Accordion title="Timeout with Extended Thinking" icon="hourglass">
+    **Causes:**
+    - Extended Thinking mode increases latency
+    - Very complex applications
+    - API load
+    
+    **Solution:**
+    - Disable Extended Thinking checkbox
+    - Simplify application description
+    - Break complex systems into smaller components
+    - Standard timeout: 5 minutes, Extended Thinking: 10 minutes
+  </Accordion>
+  
+  <Accordion title="JSON Parsing Errors" icon="code">
+    **Causes:**
+    - Claude sometimes adds markdown formatting
+    - Incomplete responses
+    
+    **Solution:**
+    - STRIDE GPT auto-strips markdown (```json blocks)
+    - If errors persist, try again (Claude output is probabilistic)
+    - Check console logs for detailed error info
+  </Accordion>
+  
+  <Accordion title="Insufficient Credits" icon="credit-card">
+    **Causes:**
+    - No credits remaining
+    - Payment method issue
+    
+    **Solution:**
+    - Add credits in [Billing settings](https://console.anthropic.com/settings/billing)
+    - Verify payment method
+    - Check for any failed charges
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="API Key Management" icon="shield">
+    - Use separate keys for dev/prod environments
+    - Rotate keys quarterly
+    - Set spending alerts in Anthropic Console
+    - Use `.env` files (add to `.gitignore`)
+    - Never log keys or include in error messages
+  </Accordion>
+  
+  <Accordion title="Model Selection Strategy" icon="sitemap">
+    **Development Phase:**
+    - Use **Haiku** for rapid testing and iteration
+    - Disable Extended Thinking
+    - Lower token limits to minimize costs
+    
+    **Production Threat Models:**
+    - Use **Sonnet** for most applications (standard mode)
+    - Enable **Extended Thinking** for agentic AI or complex architectures
+    - Use **Opus** for critical infrastructure or maximum depth
+  </Accordion>
+  
+  <Accordion title="Extended Thinking Guidelines" icon="brain">
+    **Enable Extended Thinking for:**
+    - Agentic AI systems with RAG, tool use, or code execution
+    - Multi-agent orchestration systems
+    - Critical infrastructure (financial, healthcare, energy)
+    - Complex security architectures (zero trust, micro-segmentation)
+    
+    **Disable Extended Thinking for:**
+    - Standard web/mobile applications
+    - Simple CRUD APIs
+    - Rapid prototyping and development
+    - Cost-sensitive scenarios
+  </Accordion>
+  
+  <Accordion title="Token Optimization" icon="coins">
+    - Start with 64K token limit (sufficient for most apps)
+    - Increase to 128K for medium repos (10-50K LOC)
+    - Use 200K only for very large codebases (50K+ LOC)
+    - GitHub analysis auto-truncates to fit limits
+    - Monitor token usage in Anthropic Console
+  </Accordion>
+</AccordionGroup>
+
+## Comparison with Other Providers
+
+<CardGroup cols={2}>
+  <Card title="vs OpenAI" icon="scale-balanced">
+    **Claude strengths:**
+    - More nuanced, longer-form analysis
+    - Stronger at following complex instructions
+    - Often better at security reasoning
+    
+    **OpenAI strengths:**
+    - Faster (especially GPT-5-nano/mini)
+    - Larger context (GPT-4.1: 1M tokens)
+    - More consistent JSON formatting
+  </Card>
+  <Card title="vs Google Gemini" icon="scale-balanced">
+    **Claude strengths:**
+    - Better analytical depth
+    - More reliable JSON output
+    - Extended Thinking mode
+    
+    **Gemini strengths:**
+    - Larger context (1M tokens)
+    - Lower cost
+    - Built-in thinking for 2.5+ models
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Generate Threat Models"
+    icon="shield-halved"
+    href="/features/threat-modeling"
+  >
+    Learn how to create threat models with Claude
+  </Card>
+  <Card
+    title="Agentic AI Threat Modeling"
+    icon="robot"
+    href="/advanced/agentic-ai"
+  >
+    Use Extended Thinking for agentic systems
+  </Card>
+</CardGroup>

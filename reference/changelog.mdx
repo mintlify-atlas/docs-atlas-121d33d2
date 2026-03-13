@@ -1,0 +1,175 @@
+---
+title: "Changelog"
+description: "Version history and release notes for STRIDE GPT"
+---
+
+STRIDE GPT is continuously evolving with new features, improvements, and bug fixes. This page tracks the major changes across all versions.
+
+## Version 0.15 (Latest)
+
+### Agentic AI Application Support
+
+Added comprehensive support for threat modeling agentic AI systems with **OWASP Top 10 for Agentic Applications (ASI01-ASI10)** integration. Simply select "Agentic AI application" and describe your system - the LLM automatically detects architectural patterns and applies relevant threat categories. Each ASI risk is mapped to the appropriate STRIDE category for consistent threat analysis.
+
+### Generative AI Application Support
+
+Added support for threat modeling GenAI applications with **OWASP LLM Top 10 (LLM01-LLM10)** integration. Select "Generative AI application" and describe your system to receive tailored LLM-specific threat analysis. Agentic AI applications include both LLM and ASI risk categories for comprehensive coverage.
+
+### MAESTRO-Inspired Architectural Pattern Detection
+
+Enhanced agentic threat analysis with automatic detection of architectural patterns from application descriptions, inspired by the [Cloud Security Alliance MAESTRO framework](https://cloudsecurityalliance.org/blog/2025/02/06/agentic-ai-threat-modeling-framework-maestro). The LLM now identifies and applies pattern-specific threats for:
+
+- **RAG/Retrieval Systems**: Vector store poisoning, embedding manipulation, cross-tenant leakage
+- **Multi-Agent Systems**: Agent impersonation, inter-agent message tampering, cascading compromises
+- **Code Execution Environments**: Sandbox escape, container breakout, malicious code generation
+- **Tool/MCP Ecosystems**: Rogue tool providers, supply chain attacks, confused deputy vulnerabilities
+- **Persistent Memory**: Memory poisoning, cross-session leakage, state manipulation
+- **Autonomous Operations**: Rogue agent persistence, human oversight bypass, runaway loops
+
+### Other Improvements
+
+- **Cross-Layer Threat Analysis**: Threat models now include cross-component attack chains
+- **Enhanced Improvement Suggestions**: For agentic applications, suggestions now prompt for specific architectural details
+- **OpenAI Model Updates**: Updated to GPT-5.2 series models (gpt-5.2, gpt-5.2-pro, gpt-5-mini, gpt-5-nano, gpt-5, gpt-4.1)
+- **Anthropic Claude 4.5 Models**: Updated to Claude 4.5 series with "Enable Extended Thinking" checkbox
+- **Google Gemini 3 Preview**: Added Gemini 3 preview models alongside Gemini 2.5 models
+- **Mistral Model Updates**: Updated to latest versioned Mistral models including Magistral 1.2
+- **New Project Logo**: Refreshed branding with a cleaner, minimal shield + neural network design
+- **Bug Fix**: Fixed issue where threat model output would disappear after clicking the download button
+
+## Version 0.14.1
+
+### Security Infrastructure
+
+Added comprehensive automated security scanning and hardening including:
+
+- GitHub Actions workflows for Bandit (Python security), CodeQL (vulnerability detection), pip-audit (dependency scanning), Safety (package vulnerabilities), Gitleaks (secret detection), and Trivy (Docker image scanning)
+- SECURITY.md with vulnerability reporting process (48-hour acknowledgment SLA) and security best practices
+- Enhanced Docker configuration with security hardening, resource limits, and production-ready docker-compose.yml
+- Dependabot configuration for automated weekly dependency updates
+- Production-ready secrets management guidance (Docker Swarm secrets, cloud secret managers)
+
+### Enterprise Features
+
+Added comprehensive **Operationalization Guide** for customizing STRIDE-GPT with organizational context including security controls, compliance requirements, approved technology stacks, and deployment patterns for enterprise use.
+
+## Version 0.14
+
+### Model Support Expansion
+
+- **GPT-5 Series Support**: Added comprehensive support for OpenAI's GPT-5 series models (gpt-5, gpt-5-mini, gpt-5-nano) across all threat modeling features
+- **Anthropic Claude 4 Integration**: Added support for Claude 4 models (claude-opus-4-1-20250805, claude-opus-4-20250514, claude-sonnet-4-20250514)
+- **Mistral Model Updates**: Added support for Magistral Medium/Small (reasoning models), Mistral Medium, and Ministral 8B
+- **Groq Model Updates**: Updated with OpenAI GPT-OSS models (120B, 20B), Llama 3.3 70B, DeepSeek R1, Moonshot Kimi K2, and Qwen3 32B
+- **Google Gemini 2.5 GA Update**: Updated to General Availability versions of Gemini 2.5 models
+
+### Features & Improvements
+
+- **GitHub Enterprise Support**: Added support for GitHub Enterprise repositories with automatic API endpoint detection (Thanks to @danielpops!)
+- **Enhanced Reasoning Model Integration**: Updated parameter handling to use `max_completion_tokens` for GPT-5 and other OpenAI reasoning models
+- **Improved DREAD Assessment Display**: Removed truncation limits in DREAD assessment scenario descriptions
+- **Security Updates**: Updated dependencies to address security vulnerabilities
+- **Support the Project**: Added "Buy me a coffee" button in the sidebar
+
+## Version 0.13
+
+### Key Features
+
+- **New OpenAI Models**: Added support for gpt-4.1, o3, and o4-mini while maintaining support for o3-mini
+- **Migrated to New Google GenAI SDK**: Completely migrated to the new Google GenAI SDK, removing dependency on deprecated library
+- **Enhanced Reasoning Model Support**: Expanded reasoning framework to work with all OpenAI reasoning models (o1, o3, o3-mini, o4-mini)
+- **Increased Token Limits**: Updated token limits for new models (gpt-4.1: 1M tokens, o4-mini: 200K tokens)
+- **Enhanced Multi-Modal Support**: Image upload now works with more models including Gemini 2.5, Claude 3, and Claude 4
+- **Updated Gemini Preview Models**: Transitioned to latest versions of Gemini preview models
+
+## Version 0.12
+
+- **Claude 3.7 Integration**: Added comprehensive support for Anthropic's Claude 3.7 models with innovative "thinking mode"
+- **Improved GitHub Repository Analysis**: Enhanced with intelligent file selection, better programming language support, and progress tracking
+- **GPT-4.5 Preview Support**: Added support for OpenAI's GPT-4.5 preview model
+- **Performance Optimizations**: Improved token usage tracking and warning systems
+
+## Version 0.11
+
+- **LM Studio Server Support**: Added support for LM Studio Server as a model provider for local LLM hosting
+- **Google Gemini Attack Tree Support**: Added support for generating attack trees using Google Gemini models
+- **New Model Support**: Added reasoning models (OpenAI's o1 and o3-mini, DeepSeek R1 via Groq) and Google's Gemini 2.0 Flash
+- **Enhanced Attack Tree Generation**: Improved reliability and visual quality of attack tree generation
+- **Dynamic Model Discovery**: Automatic model discovery for Ollama and LM Studio Server
+- **Improved Threat Model Generation**: Enhanced guidance and prompts for more comprehensive results
+- **Structured Output Support**: Enhanced JSON output handling across all model providers
+- **UI Enhancements**: Updated interface for new model configurations
+
+## Version 0.10
+
+- **GitHub Repository Analysis**: Automatic analysis of GitHub repositories from URL
+- **Environment Variable Support**: Load API keys and configuration from environment variables
+- **Improved Error Handling**: Enhanced error handling and retry mechanisms for API calls
+- **UI Enhancements**: Updated interface for new features
+
+## Version 0.9
+
+- **Local Model Hosting**: Support for locally hosted LLMs via Ollama integration
+- **Mistral Client v1.0**: Updated to v1.0 of the Mistral Client to resolve breaking changes
+
+## Version 0.8.1
+
+- **GPT4o mini**: Added support for OpenAI's cost-efficient GPT4o mini model
+- **Gemini 1.5 Pro (stable)**: Added option to choose between stable or preview versions
+
+## Version 0.8
+
+- **DREAD Risk Scoring**: Added support for DREAD risk scoring for comprehensive threat assessment
+- **Gherkin Test Cases**: Generate Gherkin test cases based on identified threats
+- **UI Enhancements**: Refreshed user interface for easier navigation
+
+## Version 0.7
+
+- **Multi-Modal Threat Modelling**: Support for images using GPT-4o and GPT-4-Turbo models
+- **Google AI Integration**: Added support for Gemini 1.5 Pro via Google AI API
+- **Refactored Codebase**: Improved maintainability and readability
+- **Bug Fixes**: Minor bug fixes and error handling improvements
+
+## Version 0.6
+
+- **Mistral API Integration**: Added Mistral AI as an alternative LLM provider
+- **Refined Prompts**: Updated prompts to generate more comprehensive outputs
+- **Public Roadmap**: Created public roadmap for upcoming features
+- **UI Enhancements**: Updates to accommodate Mistral API integration
+
+## Version 0.5
+
+- **Docker Container Image**: Made STRIDE GPT available as a Docker container on Docker Hub
+
+## Version 0.4
+
+- **Integration of New GPT Models**: Added support for gpt-4-1106-preview and gpt-3.5-turbo-1106
+- **Direct OpenAI API Calls**: Leveraging JSON Mode to reduce syntax errors
+- **Refined Attack Tree Generation**: Overhauled for more reliable Mermaid diagram generation
+- **New Logo and Color Scheme**: Refreshed branding with DALL·E 3-generated logo
+- **Bug Fixes and Performance Improvements**: Various optimizations and bug fixes
+
+## Version 0.3
+
+- **Threat Mitigations**: Generate potential mitigations for identified threats
+- **Downloadable Output**: Download threat models, attack trees, and mitigations as Markdown files
+- **Improved User Interface**: Refined UI for better readability and usability
+- **Updated GPT Models**: Support for latest 0613 versions of GPT-3.5-turbo and GPT-4
+- **Bug Fixes and Performance Enhancements**: Stability and responsiveness improvements
+
+## Version 0.2
+
+- **Attack Tree Generation**: Generate attack trees based on application details
+- **Attack Tree Visualisation**: Experimental Mermaid.js visualization of attack trees
+- **GPT-4 Model Support**: Added support for GPT-4 model (for users with API access)
+- **Improved Layout and Organisation**: Restructured with collapsible sections
+
+## Version 0.1
+
+Initial release of STRIDE GPT.
+
+---
+
+<Card title="View Full Release History" icon="github" href="https://github.com/mrwadams/stride-gpt/releases">
+  See detailed release notes and changelogs on GitHub
+</Card>

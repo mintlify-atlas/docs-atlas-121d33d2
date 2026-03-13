@@ -1,0 +1,167 @@
+---
+title: "LLM Providers Overview"
+description: "Choose the right AI model provider for your threat modeling needs"
+---
+
+## Supported LLM Providers
+
+STRIDE GPT supports multiple LLM providers, giving you flexibility to choose based on your requirements for cost, performance, privacy, and model capabilities.
+
+<CardGroup cols={2}>
+  <Card
+    title="OpenAI"
+    icon="openai"
+    href="/providers/openai"
+  >
+    GPT-5.2, GPT-5-mini, GPT-4.1 and reasoning models
+  </Card>
+  <Card
+    title="Anthropic"
+    icon="a"
+    href="/providers/anthropic"
+  >
+    Claude 4.5 Sonnet, Opus, Haiku with Extended Thinking
+  </Card>
+  <Card
+    title="Google AI"
+    icon="google"
+    href="/providers/google"
+  >
+    Gemini 3 Pro/Flash, Gemini 2.5 models with 1M context
+  </Card>
+  <Card
+    title="Mistral AI"
+    icon="m"
+    href="/providers/mistral"
+  >
+    Mistral Large, Ministral, and Magistral models
+  </Card>
+  <Card
+    title="Groq"
+    icon="g"
+    href="/providers/groq"
+  >
+    Lightning-fast inference with Llama, DeepSeek, and more
+  </Card>
+  <Card
+    title="Local Models"
+    icon="server"
+    href="/providers/local-models"
+  >
+    Run models locally with Ollama or LM Studio Server
+  </Card>
+</CardGroup>
+
+## Choosing a Provider
+
+Consider these factors when selecting an LLM provider:
+
+### Performance & Quality
+
+- **Best Overall Quality**: OpenAI GPT-5.2, Claude Sonnet 4.5, Gemini 3 Pro
+- **Best Reasoning**: OpenAI GPT-5.2-pro, Claude with Extended Thinking
+- **Fastest Generation**: Groq (optimized inference), GPT-5-nano
+- **Largest Context**: Google Gemini (1M tokens), OpenAI GPT-4.1 (1M tokens)
+
+### Cost Considerations
+
+- **Most Cost-Effective**: GPT-5-nano, Claude Haiku, Gemini Flash
+- **Best Value**: GPT-5-mini, Ministral models
+- **Free Tier Available**: Groq (limited), Google AI Studio
+- **No API Costs**: Local models (Ollama, LM Studio)
+
+### Privacy & Data Residency
+
+- **Maximum Privacy**: Local models (Ollama, LM Studio) - data never leaves your infrastructure
+- **Enterprise Agreements**: OpenAI Enterprise, Anthropic Teams/Enterprise
+- **Regional Deployments**: Check each provider's availability
+
+### Special Features
+
+<AccordionGroup>
+  <Accordion title="Vision & Multi-Modal Analysis" icon="image">
+    **Supported Providers:**
+    - OpenAI (GPT-4.1, GPT-5 series)
+    - Anthropic (All Claude 4.5 models)
+    - Google AI (All Gemini models)
+    
+    Upload architecture diagrams and flowcharts for enhanced threat modeling.
+  </Accordion>
+  
+  <Accordion title="Reasoning Models" icon="brain">
+    **Extended Reasoning:**
+    - OpenAI GPT-5 series (built-in reasoning)
+    - Claude Extended Thinking mode
+    - Gemini 2.5+ with thinking config
+    - DeepSeek R1 via Groq
+    
+    Reasoning models "think" before responding, providing more thorough threat analysis.
+  </Accordion>
+  
+  <Accordion title="Model Discovery" icon="magnifying-glass">
+    **Dynamic Model Lists:**
+    - Ollama: Automatically detects installed models
+    - LM Studio: Lists loaded models from server
+    
+    Local providers query available models at runtime.
+  </Accordion>
+</AccordionGroup>
+
+## Configuration Methods
+
+All providers support multiple configuration methods:
+
+### 1. UI Configuration
+Enter API keys and select models directly in the STRIDE GPT sidebar.
+
+### 2. Environment Variables
+Set keys in `.env` file:
+```bash
+OPENAI_API_KEY=sk-...
+ANTHROPIC_API_KEY=sk-ant-...
+GOOGLE_API_KEY=...
+MISTRAL_API_KEY=...
+GROQ_API_KEY=gsk_...
+GITHUB_API_KEY=ghp_...
+```
+
+### 3. Local Endpoints
+For Ollama and LM Studio, configure endpoints:
+```bash
+OLLAMA_ENDPOINT=http://localhost:11434
+LM_STUDIO_ENDPOINT=http://localhost:1234
+```
+
+## Quick Comparison
+
+| Provider | Best For | Context Window | Vision Support | Reasoning |
+|----------|----------|----------------|----------------|------------|
+| OpenAI | General purpose, coding tasks | Up to 1M | ✓ | ✓ (GPT-5) |
+| Anthropic | Long documents, nuanced analysis | 200K | ✓ | ✓ (Extended Thinking) |
+| Google AI | Large context, cost-effective | 1M | ✓ | ✓ (Gemini 2.5+) |
+| Mistral | European data residency | 128K | ✗ | ✓ (Magistral) |
+| Groq | Speed, cost optimization | 128K | ✗ | ✓ (DeepSeek R1) |
+| Local | Privacy, no API costs | Varies | Varies | Varies |
+
+<Note>
+  **First-Time Setup**: Start with a provider that offers a free tier (Groq, Google AI Studio) or use local models if you have GPU resources available.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Configure OpenAI"
+    icon="openai"
+    href="/providers/openai"
+  >
+    Set up GPT-5.2 for best quality
+  </Card>
+  <Card
+    title="Run Locally"
+    icon="server"
+    href="/providers/local-models"
+  >
+    Install Ollama or LM Studio for private deployment
+  </Card>
+</CardGroup>

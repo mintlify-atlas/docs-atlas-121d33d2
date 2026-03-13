@@ -1,0 +1,337 @@
+---
+title: 'Multi-Modal Image Analysis'
+description: 'Analyze architecture diagrams with vision-enabled models'
+icon: 'image'
+---
+
+## Overview
+
+STRIDE GPT supports **multi-modal image analysis** for architecture diagrams. Instead of manually describing your system architecture, you can upload a diagram and let vision-enabled models extract the details for you.
+
+## Supported Models
+
+Multi-modal image analysis is available for:
+
+### OpenAI Models
+- **GPT-5.2** (best for complex diagrams)
+- **GPT-5-mini** (faster analysis)
+- **GPT-5-nano** (most cost-effective)
+- **GPT-5.2-pro** (extended reasoning)
+- **GPT-5**
+- **GPT-4.1** (1M token context)
+
+### Anthropic Models
+- **Claude Sonnet 4.5** (balanced performance)
+- **Claude Haiku 4.5** (fastest)
+- **Claude Opus 4.5** (most capable)
+
+### Google Models
+- **Gemini 3 Pro Preview**
+- **Gemini 3 Flash Preview**
+- **Gemini 2.5 Flash**
+- **Gemini 2.5 Flash Lite**
+- **Gemini 2.5 Pro**
+
+## How It Works
+
+### Image Analysis Prompt
+
+When you upload an architecture diagram, STRIDE GPT uses this specialized prompt:
+
+```python
+def create_image_analysis_prompt():
+    return """
+    You are a Senior Solution Architect tasked with explaining the following 
+    architecture diagram to a Security Architect to support the threat modelling 
+    of the system.
+
+    In order to complete this task you must:
+
+      1. Analyse the diagram
+      2. Explain the system architecture to the Security Architect. Your 
+         explanation should cover the key components, their interactions, 
+         and any technologies used.
+
+    Provide a direct explanation of the diagram in a clear, structured format, 
+    suitable for a professional discussion.
+
+    IMPORTANT INSTRUCTIONS:
+     - Do not include any words before or after the explanation itself. For 
+       example, do not start your explanation with "The image shows..." or 
+       "The diagram shows..." just start explaining the key components and 
+       other relevant details.
+     - Do not infer or speculate about information that is not visible in the 
+       diagram. Only provide information that can be directly determined from 
+       the diagram itself.
+    """
+```
+
+### Provider-Specific Implementation
+
+STRIDE GPT handles image encoding differently for each provider:
+
+#### OpenAI Implementation
+
+```python
+def get_image_analysis(api_key, model_name, prompt, base64_image):
+    client = OpenAI(api_key=api_key)
+
+    messages = [
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": prompt},
+                {
+                    "type": "image_url",
+                    "image_url": {"url": f"data:image/jpeg;base64,{base64_image}"},
+                },
+            ],
+        }
+    ]
+
+    # GPT-5 series models use max_completion_tokens
+    if model_name in ["gpt-5.2", "gpt-5-mini", "gpt-5-nano", "gpt-5.2-pro", "gpt-5"]:
+        max_tokens = 20000 if model_name.startswith("gpt-5") else 8192
+        response = client.chat.completions.create(
+            model=model_name, 
+            messages=messages, 
+            max_completion_tokens=max_tokens
+        )
+    else:
+        response = client.chat.completions.create(
+            model=model_name, 
+            messages=messages, 
+            max_tokens=8192
+        )
+
+    return {"choices": [{"message": {"content": response.choices[0].message.content}}]}
+```
+
+#### Anthropic Implementation
+
+```python
+def get_image_analysis_anthropic(
+    api_key, model_name, prompt, base64_image, media_type="image/jpeg"
+):
+    client = Anthropic(api_key=api_key)
+    response = client.messages.create(
+        model=model_name,
+        max_tokens=4000,
+        messages=[
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "image",
+                        "source": {
+                            "type": "base64",
+                            "media_type": media_type,  # "image/jpeg" or "image/png"
+                            "data": base64_image,
+                        },
+                    },
+                    {"type": "text", "text": prompt},
+                ],
+            }
+        ],
+    )
+
+    text = "".join(block.text for block in response.content if getattr(block, "text", None))
+    return {"choices": [{"message": {"content": text}}]}
+```
+
+#### Google AI Implementation
+
+```python
+def get_image_analysis_google(api_key, model_name, prompt, base64_image):
+    client = google_genai.Client(api_key=api_key)
+    from google.genai import types as google_types
+
+    blob = google_types.Blob(
+        data=base64.b64decode(base64_image), 
+        mime_type="image/jpeg"
+    )
+    content = [
+        google_types.Content(
+            role="user",
+            parts=[
+                google_types.Part(text=prompt),
+                google_types.Part(inlineData=blob),
+            ],
+        )
+    ]
+
+    config = google_types.GenerateContentConfig()
+    response = client.models.generate_content(
+        model=model_name, 
+        contents=content, 
+        config=config
+    )
+
+    return {"choices": [{"message": {"content": response.text}}]}
+```
+
+## Supported Image Formats
+
+- **JPEG** (.jpg, .jpeg)
+- **PNG** (.png)
+
+Images are automatically base64-encoded before being sent to the model.
+
+## Media Type Detection
+
+```python
+# Determine media type from file extension
+file_type = uploaded_file.type
+if file_type == "image/png":
+    media_type = "image/png"
+elif file_type in ["image/jpeg", "image/jpg"]:
+    media_type = "image/jpeg"
+else:
+    media_type = "image/jpeg"  # Default fallback
+```
+
+## Using Image Analysis
+
+### Step 1: Upload Diagram
+
+1. Select a vision-enabled model (GPT-5.2, Claude Sonnet, or Gemini)
+2. Navigate to the **Threat Model** tab
+3. Click **"Upload architecture diagram"**
+4. Choose your .jpg, .jpeg, or .png file
+
+### Step 2: Review Analysis
+
+The model will:
+- Identify all components in the diagram
+- Explain their relationships
+- Note any technologies, protocols, or security measures shown
+- Create a structured explanation with:
+  - Overall Architecture
+  - Key Components
+  - Data Flow
+  - Technologies Used
+  - Security Considerations
+
+### Step 3: Enhance Description
+
+The image analysis is automatically added to the application description field. You can:
+- Review and edit the extracted information
+- Add details not visible in the diagram
+- Clarify any ambiguities
+
+### Step 4: Generate Threat Model
+
+Once the architecture is extracted, generate your threat model as usual.
+
+## Example Analysis Output
+
+```text
+Three-tier web application architecture:
+
+1. Frontend Layer
+   - React SPA hosted on AWS S3
+   - CloudFront CDN for content delivery
+   - Communicates with backend via HTTPS REST API
+
+2. Application Layer
+   - Node.js API servers in ECS containers
+   - Application Load Balancer distributing traffic
+   - JWT authentication with Auth0
+   - Redis cache for session management
+
+3. Data Layer
+   - Amazon RDS PostgreSQL (primary + read replica)
+   - S3 buckets for file storage
+   - ElastiCache Redis cluster
+
+Security features visible:
+- TLS/HTTPS encryption in transit
+- VPC with public/private subnets
+- Security groups restricting access
+- IAM roles for service authentication
+```
+
+## Reasoning Models for Complex Diagrams
+
+For complex architecture diagrams, reasoning models provide more thorough analysis:
+
+### GPT-5 Series
+
+```python
+# Structured system prompt for reasoning models
+if model_name in ["gpt-5.2", "gpt-5-mini", "gpt-5-nano", "gpt-5.2-pro", "gpt-5"]:
+    system_prompt = create_reasoning_system_prompt(
+        task_description="Analyze the provided architecture diagram and explain it to a Security Architect.",
+        approach_description="""1. Carefully examine the diagram
+2. Identify all components and their relationships
+3. Note any technologies, protocols, or security measures shown
+4. Create a clear, structured explanation with these sections:
+   - Overall Architecture: Brief overview of the system
+   - Key Components: List and explain each major component
+   - Data Flow: How information moves through the system
+   - Technologies Used: Identify technologies, frameworks, or platforms
+   - Security Considerations: Note any visible security measures""",
+    )
+    messages.insert(0, {"role": "system", "content": system_prompt})
+```
+
+## Best Practices
+
+### Create Clear Diagrams
+
+- **Label all components** with names and technologies
+- **Show data flows** with arrows and labels
+- **Indicate security boundaries** (VPCs, firewalls, trust zones)
+- **Use standard notation** (AWS icons, UML, C4 model)
+- **Keep it legible** - avoid overly complex diagrams
+
+### Combine with Text Description
+
+Image analysis works best when combined with additional context:
+
+```text
+[Image analysis output]
+
+Additional context:
+- The application handles PII and payment card data
+- Users authenticate with OAuth2 (Google and Facebook)
+- The Redis cache stores session tokens (expire after 1 hour)
+- RDS uses encryption at rest with AWS KMS
+- S3 buckets have versioning and lifecycle policies enabled
+```
+
+### Review and Correct
+
+Always review the image analysis output:
+- ✅ Verify component names are correct
+- ✅ Check that relationships are accurately described
+- ✅ Add missing details not visible in the diagram
+- ✅ Correct any misinterpretations
+
+## Limitations
+
+- **No inference**: Models only describe what's visible - they won't speculate about implementation details
+- **Diagram quality matters**: Blurry or low-resolution images may produce incomplete analysis
+- **Text in diagrams**: Small or stylized text may not be recognized accurately
+- **Context-specific details**: Models can't know your specific configurations or policies unless shown
+
+## Token Costs
+
+Image analysis consumes input tokens for the image. Token usage varies by:
+- Image resolution (higher resolution = more tokens)
+- Image complexity (more components = more tokens)
+- Model provider (each has different pricing)
+
+**Cost-saving tips**:
+- Use optimized image sizes (1024x1024 or smaller)
+- Choose faster models (GPT-5-nano, Claude Haiku, Gemini Flash)
+- Compress images without losing clarity
+
+<CardGroup cols={2}>
+  <Card title="GenAI Applications" icon="sparkles" href="/advanced/genai-applications">
+    Threat modeling for LLM-powered applications
+  </Card>
+  <Card title="GitHub Analysis" icon="github" href="/advanced/github-analysis">
+    Analyze code repositories automatically
+  </Card>
+</CardGroup>

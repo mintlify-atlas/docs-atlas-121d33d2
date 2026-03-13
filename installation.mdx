@@ -1,0 +1,638 @@
+---
+title: 'Installation'
+description: 'Set up STRIDE GPT locally or with Docker for AI-powered threat modeling'
+---
+
+STRIDE GPT can be deployed in multiple ways depending on your requirements. This guide covers local installation, Docker deployment, and configuration options.
+
+## Installation Methods
+
+<CardGroup cols={2}>
+  <Card title="Local Installation" icon="laptop-code">
+    Run directly with Python for development and customization
+  </Card>
+  <Card title="Docker Deployment" icon="docker">
+    Containerized deployment for production and consistency
+  </Card>
+</CardGroup>
+
+## Local Installation
+
+### Prerequisites
+
+<Steps>
+  <Step title="Python 3.12+">
+    Ensure you have Python 3.12 or higher installed:
+    
+    ```bash Check Python Version
+    python --version
+    ```
+    
+    If you need to install Python, download it from [python.org](https://www.python.org/downloads/).
+  </Step>
+  
+  <Step title="Git">
+    Required for cloning the repository:
+    
+    ```bash Check Git Installation
+    git --version
+    ```
+  </Step>
+</Steps>
+
+### Installation Steps
+
+<Steps>
+  <Step title="Clone the Repository">
+    ```bash Clone STRIDE GPT
+    git clone https://github.com/mrwadams/stride-gpt.git
+    cd stride-gpt
+    ```
+  </Step>
+
+  <Step title="Install Dependencies">
+    Install all required Python packages:
+    
+    ```bash Install Requirements
+    pip install -r requirements.txt
+    ```
+    
+    This will install:
+    - **streamlit>=1.40** - Web application framework
+    - **openai** - OpenAI API client
+    - **anthropic** - Anthropic Claude API client
+    - **google-genai** - Google Gemini API client
+    - **mistralai>=1.0.0** - Mistral API client
+    - **groq** - Groq API client
+    - **pyGithub** - GitHub repository analysis
+    - **python-dotenv** - Environment variable management
+    - **tiktoken** - Token counting for LLMs
+    - Security-patched dependencies (tornado, requests, urllib3, anyio, zipp, h11)
+  </Step>
+
+  <Step title="Configure Environment Variables">
+    Create a `.env` file from the example template:
+    
+    ```bash Create Environment File
+    cp .env.example .env
+    ```
+    
+    Edit the `.env` file with your API keys:
+    
+    ```bash .env Configuration
+    # GitHub API (for repository analysis)
+    GITHUB_API_KEY=your_github_api_key_here
+    
+    # LLM Provider API Keys
+    OPENAI_API_KEY=your_openai_api_key_here
+    ANTHROPIC_API_KEY=your_anthropic_api_key_here
+    GOOGLE_API_KEY=your_google_api_key_here
+    MISTRAL_API_KEY=your_mistral_api_key_here
+    GROQ_API_KEY=your_groq_api_key_here
+    
+    # Local LLM Endpoints (optional)
+    OLLAMA_ENDPOINT=http://localhost:11434
+    LM_STUDIO_ENDPOINT=http://localhost:1234
+    ```
+    
+    <Warning>
+      **Never commit your `.env` file to version control!** The `.gitignore` file already excludes it, but always verify before pushing.
+    </Warning>
+  </Step>
+
+  <Step title="Launch the Application">
+    Start STRIDE GPT with Streamlit:
+    
+    ```bash Run STRIDE GPT
+    streamlit run main.py
+    ```
+    
+    The application will automatically open in your browser at `http://localhost:8501`
+    
+    <Tip>
+      To run on a different port, use:
+      ```bash
+      streamlit run main.py --server.port 8080
+      ```
+    </Tip>
+  </Step>
+</Steps>
+
+## Docker Deployment
+
+Docker provides a consistent, isolated environment for running STRIDE GPT with built-in security hardening.
+
+### Prerequisites
+
+- **Docker** installed ([Get Docker](https://docs.docker.com/get-docker/))
+- **Docker Compose** (optional, for advanced configurations)
+
+### Option 1: Using Pre-built Image
+
+<Steps>
+  <Step title="Pull the Docker Image">
+    Download the latest STRIDE GPT image from Docker Hub:
+    
+    ```bash Pull Image
+    docker pull mrwadams/stridegpt:latest
+    ```
+  </Step>
+
+  <Step title="Create Environment File">
+    Create a `.env` file with your API keys:
+    
+    ```bash .env
+    OPENAI_API_KEY=your_openai_api_key_here
+    ANTHROPIC_API_KEY=your_anthropic_api_key_here
+    GOOGLE_API_KEY=your_google_api_key_here
+    MISTRAL_API_KEY=your_mistral_api_key_here
+    GROQ_API_KEY=your_groq_api_key_here
+    GITHUB_API_KEY=your_github_api_key_here
+    OLLAMA_ENDPOINT=http://localhost:11434
+    LM_STUDIO_ENDPOINT=http://localhost:1234
+    ```
+  </Step>
+
+  <Step title="Run the Container">
+    Launch STRIDE GPT with environment variables:
+    
+    ```bash Run Container
+    docker run -p 8501:8501 --env-file .env mrwadams/stridegpt
+    ```
+    
+    Access the application at `http://localhost:8501`
+    
+    <Tip>
+      **For detached mode** (runs in background):
+      ```bash
+      docker run -d -p 8501:8501 --env-file .env --name stridegpt mrwadams/stridegpt
+      ```
+    </Tip>
+  </Step>
+</Steps>
+
+### Option 2: Building from Source
+
+<Steps>
+  <Step title="Clone the Repository">
+    ```bash Clone Repository
+    git clone https://github.com/mrwadams/stride-gpt.git
+    cd stride-gpt
+    ```
+  </Step>
+
+  <Step title="Build the Docker Image">
+    Build the image using the provided Dockerfile:
+    
+    ```bash Build Image
+    docker build -t stridegpt .
+    ```
+    
+    The Dockerfile includes:
+    - **Python 3.12 slim base** with SHA256 verification
+    - **Non-root user** (appuser:1000) for security
+    - **Virtual environment** isolation
+    - **Health checks** for container monitoring
+    - **XSRF protection** enabled by default
+  </Step>
+
+  <Step title="Run Your Custom Image">
+    ```bash Run Custom Build
+    docker run -p 8501:8501 --env-file .env stridegpt
+    ```
+  </Step>
+</Steps>
+
+### Option 3: Docker Compose (Production)
+
+For production deployments with advanced security and resource management:
+
+<Steps>
+  <Step title="Review docker-compose.yml">
+    The included `docker-compose.yml` provides:
+    
+    ```yaml docker-compose.yml
+    services:
+      stride-gpt:
+        build: .
+        ports:
+          - "8501:8501"
+        
+        # Security settings
+        security_opt:
+          - no-new-privileges:true
+        cap_drop:
+          - ALL
+        cap_add:
+          - NET_BIND_SERVICE
+        
+        # Resource limits
+        deploy:
+          resources:
+            limits:
+              cpus: '2.0'
+              memory: 2G
+            reservations:
+              cpus: '0.5'
+              memory: 512M
+        
+        # Environment configuration
+        env_file:
+          - .env
+        
+        # Run as non-root user
+        user: "1000:1000"
+        
+        # Health monitoring
+        healthcheck:
+          test: ["CMD", "curl", "--fail", "http://localhost:8501/_stcore/health"]
+          interval: 30s
+          timeout: 5s
+          retries: 3
+        
+        # Auto-restart policy
+        restart: unless-stopped
+    ```
+  </Step>
+
+  <Step title="Launch with Docker Compose">
+    ```bash Start Services
+    docker-compose up -d
+    ```
+    
+    **View logs:**
+    ```bash
+    docker-compose logs -f
+    ```
+    
+    **Stop services:**
+    ```bash
+    docker-compose down
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  **Security Features in Docker Deployment:**
+  - Runs as non-root user (UID 1000)
+  - Drops all Linux capabilities except network binding
+  - Prevents privilege escalation
+  - Resource limits to prevent DoS
+  - Health checks for monitoring
+  - XSRF protection enabled
+  - Writable temporary filesystems with security flags
+</Note>
+
+## Local LLM Configuration
+
+For complete data privacy, use locally-hosted LLMs instead of cloud providers.
+
+### Ollama Setup
+
+<Steps>
+  <Step title="Install Ollama">
+    Download and install Ollama from [ollama.ai](https://ollama.ai)
+    
+    ```bash Verify Installation
+    ollama --version
+    ```
+  </Step>
+
+  <Step title="Pull a Model">
+    Download a model for threat modeling:
+    
+    ```bash Download Model
+    ollama pull llama3.3:70b
+    ```
+    
+    **Recommended models:**
+    - `llama3.3:70b` - High quality, larger model
+    - `llama3.1:8b` - Faster, smaller model
+    - `mistral:latest` - Good balance of speed and quality
+  </Step>
+
+  <Step title="Configure STRIDE GPT">
+    Set the Ollama endpoint in your `.env` file:
+    
+    ```bash
+    OLLAMA_ENDPOINT=http://localhost:11434
+    ```
+    
+    In the STRIDE GPT UI:
+    1. Select **"Ollama"** as the model provider
+    2. Choose your downloaded model from the dropdown
+    3. Adjust timeout if needed (default: 60 seconds)
+  </Step>
+</Steps>
+
+<Warning>
+  **Ollama Limitations:**
+  - Attack tree generation may not work due to JSON formatting requirements
+  - Image analysis is not supported
+  - Performance depends on your hardware (GPU recommended)
+  - Requires significant RAM (16GB+ for 70B models)
+</Warning>
+
+### LM Studio Server Setup
+
+<Steps>
+  <Step title="Install LM Studio">
+    Download LM Studio from [lmstudio.ai](https://lmstudio.ai)
+  </Step>
+
+  <Step title="Load a Model">
+    1. Open LM Studio
+    2. Download a model from the catalog
+    3. Go to **Local Server** tab
+    4. Click **Start Server**
+    
+    The server runs on `http://localhost:1234` by default
+  </Step>
+
+  <Step title="Configure STRIDE GPT">
+    Set the LM Studio endpoint:
+    
+    ```bash .env
+    LM_STUDIO_ENDPOINT=http://localhost:1234
+    ```
+    
+    In the UI:
+    1. Select **"LM Studio Server"** as the model provider
+    2. Enter the endpoint URL
+    3. Optionally enter an API key if configured
+    4. Select the loaded model from the dropdown
+  </Step>
+</Steps>
+
+## API Key Management
+
+### Getting API Keys
+
+<CardGroup cols={2}>
+  <Card title="OpenAI" icon="key" href="https://platform.openai.com/api-keys">
+    Generate API keys for GPT-5 and GPT-4.1 models
+  </Card>
+  <Card title="Anthropic" icon="key" href="https://console.anthropic.com/">
+    Create API keys for Claude 4.5 series
+  </Card>
+  <Card title="Google AI" icon="key" href="https://makersuite.google.com/app/apikey">
+    Generate keys for Gemini 3 and 2.5 models
+  </Card>
+  <Card title="Mistral" icon="key" href="https://console.mistral.ai/api-keys/">
+    Create keys for Magistral and Mistral Large
+  </Card>
+  <Card title="Groq" icon="key" href="https://console.groq.com/keys">
+    Access ultra-fast inference with Groq
+  </Card>
+  <Card title="GitHub" icon="key" href="https://github.com/settings/tokens">
+    Generate personal access tokens for repo analysis
+  </Card>
+</CardGroup>
+
+### Security Best Practices
+
+<Warning>
+  **API keys are sensitive credentials that can incur charges!**
+</Warning>
+
+**DO:**
+- ✅ Enter API keys through the UI (stored in browser session only)
+- ✅ Use `.env` file for convenience on personal machines
+- ✅ Set spending limits in your LLM provider dashboard
+- ✅ Regularly review API usage and costs
+- ✅ Clear session when using shared computers
+- ✅ Use different keys for development and production
+
+**DON'T:**
+- ❌ Commit `.env` files to version control
+- ❌ Share screenshots with API keys visible
+- ❌ Run STRIDE GPT on untrusted systems
+- ❌ Share your API keys with others
+- ❌ Ignore unexpected API charges
+
+### Environment Variable Priority
+
+STRIDE GPT loads API keys in this order:
+
+1. **UI Input** (highest priority) - Entered directly in the application
+2. **Environment Variables** - From `.env` file or system environment
+3. **Session State** - Persisted during browser session
+
+Keys entered in the UI override those in the `.env` file for the current session.
+
+## Enterprise Deployment
+
+For team or organizational deployments, additional considerations apply:
+
+<AccordionGroup>
+  <Accordion title="Authentication & Authorization">
+    STRIDE GPT is designed for single-user deployment and does **not** include built-in authentication.
+    
+    **For multi-user deployments:**
+    - Deploy behind a reverse proxy with authentication (OAuth, SAML)
+    - Use VPN or internal network access controls
+    - Implement Streamlit's authentication features or custom auth
+    - Consider Streamlit Cloud Teams for managed authentication
+  </Accordion>
+  
+  <Accordion title="Secrets Management">
+    For production environments, avoid storing API keys in `.env` files:
+    
+    **Recommended approaches:**
+    - **Docker Swarm Secrets**: Use `docker secret create` for encrypted secret storage
+    - **Kubernetes Secrets**: Store keys in k8s secrets and mount as environment variables
+    - **Cloud Secret Managers**: AWS Secrets Manager, Azure Key Vault, Google Secret Manager
+    - **HashiCorp Vault**: Enterprise-grade secret management
+    
+    ```yaml Example: Kubernetes Secret
+    apiVersion: v1
+    kind: Secret
+    metadata:
+      name: stridegpt-secrets
+    type: Opaque
+    data:
+      OPENAI_API_KEY: <base64-encoded-key>
+      ANTHROPIC_API_KEY: <base64-encoded-key>
+    ```
+  </Accordion>
+  
+  <Accordion title="Data Privacy & Compliance">
+    **Data sent to LLM providers:**
+    - Application descriptions and architecture details
+    - Uploaded diagrams and images
+    - Generated threat models and mitigations
+    
+    **For sensitive systems:**
+    - Use local models (Ollama, LM Studio) for data sovereignty
+    - Review LLM provider privacy policies and DPAs
+    - Use generic/sanitized descriptions for demonstrations
+    - Implement data classification policies
+    - Consider providers with stricter privacy guarantees (e.g., Azure OpenAI with no data retention)
+    
+    **STRIDE GPT does NOT store data**, but your LLM provider may log requests per their policies.
+  </Accordion>
+  
+  <Accordion title="Customization for Organizations">
+    Inject organizational context into threat models:
+    
+    See the [Operationalization Guide](https://github.com/mrwadams/stride-gpt/blob/main/docs/operationalization-guide.md) for:
+    - Adding organizational security controls and standards
+    - Customizing threat models with compliance requirements (PCI-DSS, HIPAA, SOC 2)
+    - Configuring approved technology stacks
+    - Deployment patterns for enterprise use
+  </Accordion>
+  
+  <Accordion title="Monitoring & Logging">
+    **Health Checks:**
+    ```bash
+    curl http://localhost:8501/_stcore/health
+    ```
+    
+    **Container Logs:**
+    ```bash
+    docker logs -f stridegpt
+    ```
+    
+    **Prometheus Metrics** (requires custom integration):
+    - LLM API call counts and latencies
+    - Token usage and costs
+    - Error rates and types
+    - User session metrics
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Import Errors or Missing Dependencies">
+    **Problem:** `ModuleNotFoundError` or import failures
+    
+    **Solution:**
+    ```bash
+    # Ensure you're in the stride-gpt directory
+    cd stride-gpt
+    
+    # Reinstall dependencies
+    pip install --upgrade -r requirements.txt
+    
+    # Verify installation
+    pip list | grep streamlit
+    ```
+  </Accordion>
+  
+  <Accordion title="Port Already in Use">
+    **Problem:** `Address already in use: 8501`
+    
+    **Solution:**
+    ```bash
+    # Find process using port 8501
+    lsof -i :8501
+    
+    # Kill the process (replace PID)
+    kill -9 <PID>
+    
+    # Or use a different port
+    streamlit run main.py --server.port 8080
+    ```
+  </Accordion>
+  
+  <Accordion title="Ollama Connection Failed">
+    **Problem:** Unable to connect to Ollama endpoint
+    
+    **Solution:**
+    1. Verify Ollama is running:
+       ```bash
+       ollama list
+       ```
+    2. Check the endpoint URL (default: `http://localhost:11434`)
+    3. Ensure no firewall is blocking the connection
+    4. Test the API:
+       ```bash
+       curl http://localhost:11434/api/tags
+       ```
+  </Accordion>
+  
+  <Accordion title="Docker Container Exits Immediately">
+    **Problem:** Container starts then stops
+    
+    **Solution:**
+    ```bash
+    # Check logs for errors
+    docker logs stridegpt
+    
+    # Verify .env file exists and contains valid keys
+    cat .env
+    
+    # Run in interactive mode to see errors
+    docker run -it --env-file .env mrwadams/stridegpt
+    ```
+  </Accordion>
+  
+  <Accordion title="API Key Not Recognized">
+    **Problem:** Application doesn't detect API key from `.env`
+    
+    **Solution:**
+    - Verify `.env` file is in the same directory as `main.py`
+    - Check for typos in variable names (e.g., `OPENAI_API_KEY`)
+    - Ensure no spaces around `=` in `.env` file
+    - Restart the application after editing `.env`
+    - For Docker: verify `--env-file .env` is specified
+  </Accordion>
+</AccordionGroup>
+
+## Updating STRIDE GPT
+
+### Local Installation
+
+```bash Update Local Installation
+# Pull latest changes
+cd stride-gpt
+git pull origin main
+
+# Update dependencies
+pip install --upgrade -r requirements.txt
+
+# Restart application
+streamlit run main.py
+```
+
+### Docker Deployment
+
+```bash Update Docker Image
+# Pull latest image
+docker pull mrwadams/stridegpt:latest
+
+# Stop current container
+docker stop stridegpt
+docker rm stridegpt
+
+# Run updated image
+docker run -d -p 8501:8501 --env-file .env --name stridegpt mrwadams/stridegpt:latest
+```
+
+### Docker Compose
+
+```bash Update with Docker Compose
+# Pull latest image
+docker-compose pull
+
+# Restart services
+docker-compose up -d
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+    Generate your first threat model in under 5 minutes
+  </Card>
+  <Card title="Security Best Practices" icon="shield-check" href="https://github.com/mrwadams/stride-gpt/blob/main/SECURITY.md">
+    Review security guidelines and vulnerability reporting
+  </Card>
+  <Card title="Enterprise Guide" icon="building" href="https://github.com/mrwadams/stride-gpt/blob/main/docs/operationalization-guide.md">
+    Customize for organizational deployment
+  </Card>
+  <Card title="GitHub Repository" icon="github" href="https://github.com/mrwadams/stride-gpt">
+    View source code and contribute
+  </Card>
+</CardGroup>

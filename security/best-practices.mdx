@@ -1,0 +1,255 @@
+---
+title: 'Security Best Practices'
+description: 'Essential security practices for deploying and using STRIDE GPT safely'
+icon: 'shield-check'
+---
+
+## Overview
+
+STRIDE GPT is designed for local, single-user deployment. Following these security best practices will help protect your API keys, secure your deployments, and maintain the confidentiality of your threat modeling data.
+
+## Protecting Your API Keys
+
+Your API keys are sensitive credentials that can incur charges on your account. Proper management is essential.
+
+### ✅ DO
+
+- **Enter API keys through the UI** - Keys stay in your browser session and aren't persisted
+- **Use `.env` files for convenience** - Keep them on your personal machine only
+- **Set spending limits** - Configure limits in your LLM provider dashboard
+- **Regularly review usage** - Monitor API usage and costs for anomalies
+- **Clear sessions on shared computers** - Always close your browser when done
+- **Rotate keys regularly** - Change keys periodically and after any suspected compromise
+- **Use separate keys** - Maintain different keys for development and production environments
+
+### ❌ DON'T
+
+- **Never commit `.env` files** - Already included in `.gitignore`, but verify before commits
+- **Avoid sharing screenshots** - API keys may be visible in the interface
+- **Don't run on untrusted systems** - Only use STRIDE GPT on secure, trusted machines
+- **Never share API keys** - Each user should have their own credentials
+- **Don't ignore unexpected charges** - Investigate any unusual API costs immediately
+
+### API Key Storage Methods
+
+<Tabs>
+  <Tab title="Local Development">
+    Use the `.env` file for local development:
+
+    ```bash .env
+    OPENAI_API_KEY=your_openai_api_key_here
+    ANTHROPIC_API_KEY=your_anthropic_api_key_here
+    GOOGLE_API_KEY=your_google_api_key_here
+    MISTRAL_API_KEY=your_mistral_api_key_here
+    GROQ_API_KEY=your_groq_api_key_here
+    GITHUB_API_KEY=your_github_api_key_here
+    ```
+
+    Copy from `.env.example` to get started:
+    ```bash
+    cp .env.example .env
+    ```
+  </Tab>
+  
+  <Tab title="Streamlit Cloud">
+    Use Streamlit's built-in secrets management:
+
+    1. Navigate to your app settings on Streamlit Cloud
+    2. Go to the **Secrets** section
+    3. Add your API keys in TOML format:
+
+    ```toml
+    OPENAI_API_KEY = "your_key_here"
+    ANTHROPIC_API_KEY = "your_key_here"
+    ```
+  </Tab>
+  
+  <Tab title="Docker">
+    For Docker deployments, use environment variables:
+
+    ```bash
+    docker run -p 8501:8501 --env-file .env mrwadams/stridegpt
+    ```
+
+    Or use Docker secrets for production:
+    ```yaml docker-compose.yml
+    services:
+      stride-gpt:
+        secrets:
+          - openai_api_key
+          - anthropic_api_key
+
+    secrets:
+      openai_api_key:
+        external: true
+      anthropic_api_key:
+        external: true
+    ```
+  </Tab>
+</Tabs>
+
+## Deployment Security
+
+### Network Security
+
+When hosting STRIDE GPT:
+
+1. **Use HTTPS/TLS** - Encrypt all network traffic
+2. **Deploy behind authentication** - Add authentication for public deployments
+3. **Use reverse proxy** - Deploy with nginx or Caddy with security headers:
+
+```nginx
+# Example nginx configuration
+proxy_set_header X-Content-Type-Options "nosniff";
+proxy_set_header X-Frame-Options "DENY";
+proxy_set_header X-XSS-Protection "1; mode=block";
+proxy_set_header Strict-Transport-Security "max-age=31536000";
+```
+
+4. **Implement rate limiting** - Prevent abuse on public deployments
+5. **Restrict network access** - Use firewall rules or VPN for sensitive deployments
+
+### Docker Security
+
+STRIDE GPT's Docker configuration includes security hardening:
+
+```yaml docker-compose.yml
+security_opt:
+  - no-new-privileges:true
+cap_drop:
+  - ALL
+cap_add:
+  - NET_BIND_SERVICE
+
+# Run as non-root user
+user: "1000:1000"
+
+# Resource limits
+deploy:
+  resources:
+    limits:
+      cpus: '2.0'
+      memory: 2G
+```
+
+**Best practices:**
+- ✅ Run containers with non-root users (already implemented)
+- ✅ Scan images for vulnerabilities regularly
+- ✅ Keep base images updated
+- ✅ Use pinned image versions with SHA256 hashes
+- ✅ Enable security options (no-new-privileges, capability dropping)
+
+### Access Control
+
+For production deployments:
+
+1. **Implement authentication** - Use Streamlit's built-in auth or external providers
+2. **Restrict access** - Limit to authorized users only
+3. **Use VPN or internal network** - Deploy behind corporate firewall
+4. **Log access attempts** - Monitor who accesses the application
+5. **Regular access reviews** - Audit user permissions periodically
+
+## Secure Development Practices
+
+### Dependency Management
+
+Keep dependencies secure and up-to-date:
+
+- **Automated updates** - Dependabot runs weekly to check for vulnerable packages
+- **Security scanning** - `pip-audit` and `safety` scan on every commit
+- **Review updates** - Check dependency changes in pull requests
+- **Regular maintenance** - Update `requirements.txt` periodically
+
+**Run security checks locally:**
+
+```bash
+# Install security tools
+pip install bandit pip-audit
+
+# Run Bandit for Python security issues
+bandit -r . -f txt
+
+# Run pip-audit for dependency vulnerabilities
+pip-audit --desc
+```
+
+### Input Validation
+
+- The application validates user inputs, but always review user-provided data
+- Be cautious with custom API endpoints and credentials
+- Validate uploaded architecture diagrams before processing
+- Sanitize system descriptions to remove sensitive details
+
+### Code Reviews
+
+When reviewing code changes:
+
+1. ✅ Check for hardcoded credentials or secrets
+2. ✅ Review authentication and authorization logic
+3. ✅ Examine API key handling code carefully
+4. ✅ Verify input validation and sanitization
+5. ✅ Review data processing for privacy implications
+
+## Monitoring and Alerting
+
+### API Usage Monitoring
+
+Set up monitoring for your LLM provider accounts:
+
+- **Usage alerts** - Configure alerts for unusual API usage patterns
+- **Cost thresholds** - Set up billing alerts in provider dashboards
+- **Rate limit monitoring** - Track API rate limit usage
+- **Error monitoring** - Watch for authentication or authorization errors
+
+### Security Monitoring
+
+- **GitHub Security Tab** - Review code scanning alerts and Dependabot alerts
+- **Workflow logs** - Check Actions tab for security scan results
+- **Scheduled scans** - Weekly security scans run Mondays at 9 AM UTC
+- **Artifact reports** - Download detailed JSON reports for analysis
+
+## Responding to Security Issues
+
+### If You Suspect API Key Compromise
+
+1. **Immediately revoke the key** in your provider's dashboard
+2. **Generate a new key** and update your configuration
+3. **Review usage logs** for unauthorized activity
+4. **Check billing** for unexpected charges
+5. **Report to provider** if fraudulent usage occurred
+
+### If You Find a Vulnerability
+
+See our [vulnerability reporting process](/security/data-privacy#reporting-vulnerabilities).
+
+## Security Checklist
+
+Before deploying STRIDE GPT:
+
+<Check>API keys are stored securely (not in version control)</Check>
+<Check>Spending limits configured in provider dashboards</Check>
+<Check>HTTPS/TLS enabled for network traffic</Check>
+<Check>Authentication implemented for multi-user deployments</Check>
+<Check>Docker security hardening applied</Check>
+<Check>Dependencies are up-to-date</Check>
+<Check>Monitoring and alerting configured</Check>
+<Check>Access controls and authorization in place</Check>
+<Check>Security scanning enabled in CI/CD</Check>
+<Check>Incident response plan documented</Check>
+
+## Additional Resources
+
+<CardGroup cols={2}>
+  <Card title="API Key Management" icon="key" href="/security/api-keys">
+    Detailed guide to managing API keys for all LLM providers
+  </Card>
+  <Card title="Data Privacy" icon="shield-halved" href="/security/data-privacy">
+    Understand what data is sent to LLM providers
+  </Card>
+  <Card title="SECURITY.md" icon="file-shield" href="https://github.com/mrwadams/stride-gpt/blob/master/SECURITY.md">
+    Complete security policy and reporting process
+  </Card>
+  <Card title="Docker Security" icon="docker" href="https://docs.docker.com/engine/security/">
+    Docker security best practices documentation
+  </Card>
+</CardGroup>

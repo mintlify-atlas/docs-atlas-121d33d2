@@ -1,0 +1,419 @@
+---
+title: 'Data Privacy'
+description: 'Understanding what data is sent to LLM providers and how to protect sensitive information'
+icon: 'shield-halved'
+---
+
+## Overview
+
+When you use STRIDE GPT to generate threat models, your application data is sent to third-party LLM providers for processing. Understanding what data is transmitted and how it's handled is essential for protecting sensitive information.
+
+<Warning>
+STRIDE GPT does not store any of your data locally. However, data sent to LLM providers may be logged according to their privacy policies.
+</Warning>
+
+## What Data Gets Sent to LLM Providers
+
+Depending on your usage, the following data may be transmitted to your chosen LLM provider:
+
+### Application Details
+
+- **Application type** (web application, mobile app, API, cloud service, etc.)
+- **Authentication methods** (OAuth, SAML, API keys, MFA, etc.)
+- **Internet-facing status** (public or internal)
+- **Sensitive data handling** (PII, payment data, health records, etc.)
+- **Application architecture** descriptions
+- **Technology stack** information
+
+### User-Provided Content
+
+- **Application descriptions** - Free-text descriptions of your system
+- **Architecture diagrams** - Uploaded images of flowcharts, diagrams, or screenshots
+- **GitHub repository content** - README files and other analyzed files
+- **Custom prompts** - Any additional context you provide
+
+### Generated Content
+
+- **Threat models** - STRIDE analysis and identified threats
+- **Attack trees** - Enumerated attack paths
+- **Mitigations** - Suggested security controls
+- **Risk assessments** - DREAD scores and risk ratings
+- **Test cases** - Generated Gherkin scenarios
+
+## LLM Provider Data Handling
+
+Each LLM provider has different data retention and privacy policies:
+
+<AccordionGroup>
+  <Accordion title="OpenAI (GPT Models)">
+    **Data Retention:**
+    - API data may be retained for 30 days for abuse monitoring
+    - Data is not used to train models (as of their API data usage policy)
+    - Zero data retention option available for enterprise customers
+
+    **Privacy Policy:**
+    - [OpenAI API Data Usage Policies](https://openai.com/policies/api-data-usage-policies)
+    - [OpenAI Privacy Policy](https://openai.com/policies/privacy-policy)
+
+    **Considerations:**
+    - Set up data retention preferences in API settings
+    - Enterprise customers can request zero retention
+    - Review OpenAI's commitment to not training on API data
+  </Accordion>
+
+  <Accordion title="Anthropic (Claude Models)">
+    **Data Retention:**
+    - API data retained for up to 90 days for trust and safety
+    - Data is not used to train models
+    - Can be deleted upon request
+
+    **Privacy Policy:**
+    - [Anthropic Commercial Terms](https://www.anthropic.com/legal/commercial-terms)
+    - [Anthropic Privacy Policy](https://www.anthropic.com/legal/privacy)
+
+    **Considerations:**
+    - Data automatically deleted after 90 days
+    - No training on customer data
+    - Strong privacy commitments for commercial API
+  </Accordion>
+
+  <Accordion title="Google AI (Gemini Models)">
+    **Data Retention:**
+    - Google AI API: Data retained for up to 24 months
+    - Vertex AI: Customer controls data retention
+    - May be used to improve services
+
+    **Privacy Policy:**
+    - [Google AI Terms of Service](https://ai.google.dev/terms)
+    - [Google Cloud Privacy Notice](https://cloud.google.com/terms/cloud-privacy-notice)
+
+    **Considerations:**
+    - Review whether Google AI or Vertex AI better fits your needs
+    - Vertex AI provides more control over data
+    - Check if data may be used for model improvement
+  </Accordion>
+
+  <Accordion title="Mistral AI">
+    **Data Retention:**
+    - API data retained for limited time for service operation
+    - Not used for model training without explicit consent
+    - Enterprise options available
+
+    **Privacy Policy:**
+    - [Mistral AI Terms of Service](https://mistral.ai/terms/)
+    - [Mistral AI Privacy Policy](https://mistral.ai/privacy-policy/)
+
+    **Considerations:**
+    - European-based provider (GDPR compliance)
+    - Transparent data practices
+    - Enterprise deployment options available
+  </Accordion>
+
+  <Accordion title="Groq">
+    **Data Retention:**
+    - Data processed but not stored long-term
+    - Focus on speed and inference, not data collection
+    - Limited retention for operational purposes
+
+    **Privacy Policy:**
+    - [Groq Privacy Policy](https://groq.com/privacy-policy/)
+    - [Groq Terms of Service](https://groq.com/terms-of-service/)
+
+    **Considerations:**
+    - Fast inference with privacy focus
+    - Review operational data retention periods
+    - Check latest privacy commitments
+  </Accordion>
+
+  <Accordion title="Local Models (Ollama, LM Studio)">
+    **Data Retention:**
+    - ✅ All data stays on your local machine
+    - ✅ No data sent to external services
+    - ✅ Complete control over data and models
+
+    **Setup:**
+    - [Ollama](https://ollama.ai/) - Run models locally
+    - [LM Studio](https://lmstudio.ai/) - Desktop app for local LLMs
+
+    **Considerations:**
+    - **Best option for sensitive data** - Nothing leaves your machine
+    - Requires sufficient hardware (GPU recommended)
+    - Model quality may vary compared to cloud providers
+    - No internet required after model download
+  </Accordion>
+</AccordionGroup>
+
+## Privacy Best Practices
+
+### For Sensitive Environments
+
+If working with sensitive or confidential systems:
+
+<Steps>
+  <Step title="Use Local Models">
+    Deploy STRIDE GPT with Ollama or LM Studio to keep all data on-premises:
+
+    ```bash
+    # Install Ollama
+    curl -fsSL https://ollama.ai/install.sh | sh
+
+    # Pull a model
+    ollama pull llama3.3
+
+    # Start STRIDE GPT with Ollama
+    OLLAMA_ENDPOINT=http://localhost:11434 streamlit run main.py
+    ```
+  </Step>
+
+  <Step title="Sanitize Input Data">
+    Remove or genericize sensitive details:
+
+    ❌ **Don't use:**
+    - "Our customer database at db.acme.internal:5432"
+    - "Production AWS account 123456789012"
+    - "CEO authentication via admin@company.com"
+
+    ✅ **Instead use:**
+    - "A PostgreSQL customer database"
+    - "Cloud-hosted infrastructure"
+    - "Administrator authentication via email"
+  </Step>
+
+  <Step title="Choose Privacy-Focused Providers">
+    If cloud LLMs are required:
+    - Prefer providers with no-training guarantees
+    - Check data retention policies
+    - Use enterprise plans with enhanced privacy
+    - Consider geographic restrictions (GDPR, data residency)
+  </Step>
+
+  <Step title="Limit Data Scope">
+    Only include necessary information:
+    - Use generic architecture descriptions
+    - Avoid specific IP addresses, hostnames, or credentials
+    - Focus on threat modeling patterns, not system specifics
+    - Don't upload diagrams with sensitive labels
+  </Step>
+</Steps>
+
+### Data Minimization
+
+Provide only what's needed for effective threat modeling:
+
+<Tabs>
+  <Tab title="Good Example">
+    ```text
+    Application Type: Web application
+    Authentication: OAuth 2.0 with OpenID Connect
+    Sensitive Data: User profile information, payment data
+    Architecture: Three-tier web application with API gateway,
+    microservices backend, and PostgreSQL database
+    Internet-Facing: Yes, public-facing web application
+    ```
+
+    This provides enough context for threat modeling without revealing:
+    - Specific domain names or IPs
+    - Internal network topology
+    - Third-party integrations
+    - Actual database schemas
+  </Tab>
+
+  <Tab title="Bad Example">
+    ```text
+    Application Type: Web application
+    Authentication: Auth0 tenant acme-prod.auth0.com with custom rules
+    Sensitive Data: Customer PII stored in table users.personal_info
+    Architecture: Deployed on AWS us-east-1, using ECS cluster
+    prod-ecs-01, RDS instance acme-prod-db.rds.amazonaws.com:5432,
+    S3 bucket acme-customer-uploads, CloudFront distribution d1234567.cloudfront.net
+    Internet-Facing: Yes at https://app.acme.com
+    ```
+
+    This reveals too much:
+    - ❌ Specific service names and URLs
+    - ❌ Database connection strings
+    - ❌ Internal naming conventions
+    - ❌ Cloud account details
+  </Tab>
+</Tabs>
+
+## Streamlit Session State
+
+### Local Data Storage
+
+STRIDE GPT uses Streamlit's session state to manage data during your session:
+
+- **Session data** is stored in browser memory only
+- **Nothing is persisted** to disk by STRIDE GPT
+- **Data is cleared** when you close the browser tab
+- **No server-side storage** of threat models or API keys
+
+### Best Practices for Session Data
+
+1. **Close browser when done** - Clears all session data
+2. **Don't leave sessions open** on shared computers
+3. **Use private/incognito mode** for additional privacy
+4. **Clear browser cache** if working with highly sensitive data
+
+## Downloaded Threat Models
+
+When you download threat models as Markdown files:
+
+<Warning>
+Downloaded threat models may contain security-sensitive information. Handle them appropriately.
+</Warning>
+
+### Secure Handling
+
+- **Store securely** - Use encrypted storage for sensitive threat models
+- **Control access** - Limit who can view threat model documents
+- **Classification** - Mark documents with appropriate security labels
+- **Transmission** - Use encrypted channels to share threat models
+- **Retention** - Follow your organization's data retention policies
+- **Disposal** - Securely delete when no longer needed
+
+## Compliance Considerations
+
+### Regulatory Frameworks
+
+Depending on your industry and location, consider:
+
+<CardGroup cols={2}>
+  <Card title="GDPR" icon="landmark">
+    **European Union**
+    - Review data processor agreements with LLM providers
+    - Ensure data transfers comply with GDPR
+    - Consider EU-based providers (Mistral AI)
+    - Implement data minimization practices
+  </Card>
+
+  <Card title="HIPAA" icon="hospital">
+    **Healthcare (US)**
+    - Use local models (Ollama/LM Studio) for PHI
+    - Ensure BAA agreements with cloud providers
+    - De-identify health data before cloud processing
+    - Maintain audit logs of data processing
+  </Card>
+
+  <Card title="PCI DSS" icon="credit-card">
+    **Payment Card Industry**
+    - Never include actual payment card data
+    - Use generic descriptions for payment flows
+    - Consider local models for payment systems
+    - Follow data handling requirements
+  </Card>
+
+  <Card title="SOC 2" icon="shield-check">
+    **Service Organizations**
+    - Document data flows to LLM providers
+    - Include in vendor risk assessments
+    - Review provider SOC 2 reports
+    - Implement access controls
+  </Card>
+</CardGroup>
+
+### Data Residency
+
+For organizations with data residency requirements:
+
+- **Local models** - Best option for keeping data in-country
+- **Regional providers** - Choose providers with local data centers
+- **Cloud regions** - Some providers offer region-specific deployments
+- **On-premises** - Deploy STRIDE GPT internally with local LLMs
+
+## Reporting Vulnerabilities
+
+### Security Vulnerability Disclosure
+
+If you discover a security vulnerability in STRIDE GPT:
+
+<Steps>
+  <Step title="Do Not Disclose Publicly">
+    **Don't** open a public GitHub issue for security vulnerabilities.
+  </Step>
+
+  <Step title="Report Privately">
+    Use GitHub's private vulnerability reporting:
+    - Go to the [Security tab](https://github.com/mrwadams/stride-gpt/security/advisories)
+    - Click "Report a vulnerability"
+    - Or email maintainers directly through GitHub
+  </Step>
+
+  <Step title="Provide Details">
+    Include in your report:
+    - Description of the vulnerability
+    - Steps to reproduce
+    - Potential impact
+    - Suggested fix (if available)
+    - Your contact information
+  </Step>
+
+  <Step title="Response Timeline">
+    - **48 hours** - Acknowledgment of receipt
+    - **5 business days** - Initial assessment and response
+    - **Ongoing** - Updates as fix is developed and tested
+  </Step>
+</Steps>
+
+### Severity Classification
+
+Vulnerabilities are prioritized by severity:
+
+- **Critical/High** - Addressed immediately with emergency patches
+- **Medium** - Fixed in next release (typically within 2 weeks)
+- **Low** - Evaluated and addressed based on impact
+- **False Positives** - Documented with justification
+
+## Responsible Use Policy
+
+STRIDE GPT is designed for **legitimate threat modeling and security analysis purposes only**.
+
+### Ethical Guidelines
+
+<Steps>
+  <Step title="Defensive Security">
+    Use for:
+    - Threat modeling to improve application security
+    - Security architecture design and review
+    - Risk assessment and mitigation planning
+    - Security training and awareness
+  </Step>
+
+  <Step title="Protect Information">
+    - Avoid inputting confidential system details
+    - Use sanitized or generic descriptions
+    - Be mindful data goes to third-party services
+    - Follow organizational security policies
+  </Step>
+
+  <Step title="Share Responsibly">
+    - Use threat models constructively
+    - Share findings with development teams appropriately
+    - Don't use threat intelligence for malicious purposes
+    - Follow coordinated disclosure for findings
+  </Step>
+
+  <Step title="Comply with Laws">
+    - Follow all applicable computer security laws
+    - Respect organizational policies and NDAs
+    - Obtain proper authorization for security testing
+    - Use threat models within legal boundaries
+  </Step>
+</Steps>
+
+## Additional Resources
+
+<CardGroup cols={2}>
+  <Card title="API Key Security" icon="key" href="/security/api-keys">
+    Protect your LLM provider credentials
+  </Card>
+  <Card title="Best Practices" icon="shield-check" href="/security/best-practices">
+    Complete security deployment guide
+  </Card>
+  <Card title="OpenAI Privacy" icon="link" href="https://openai.com/policies/privacy-policy">
+    OpenAI data usage and privacy policies
+  </Card>
+  <Card title="Anthropic Privacy" icon="link" href="https://www.anthropic.com/legal/privacy">
+    Claude API privacy commitments
+  </Card>
+</CardGroup>

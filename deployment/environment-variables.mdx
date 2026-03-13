@@ -1,0 +1,588 @@
+---
+title: 'Environment Variables'
+description: 'Complete reference for configuring STRIDE GPT with environment variables'
+icon: 'gears'
+---
+
+## Overview
+
+STRIDE GPT uses environment variables to configure API keys for LLM providers and optional settings. This guide provides a complete reference for all available configuration options.
+
+## Quick Setup
+
+### Create Environment File
+
+```bash
+cp .env.example .env
+```
+
+### Basic Configuration
+
+At minimum, configure one LLM provider:
+
+```bash .env
+# Choose at least one provider
+OPENAI_API_KEY=sk-...
+# or
+ANTHROPIC_API_KEY=sk-ant-...
+# or
+GOOGLE_API_KEY=AI...
+```
+
+## LLM Provider API Keys
+
+### OpenAI
+
+<ParamField path="OPENAI_API_KEY" type="string" required>
+  API key for OpenAI models (GPT-4o, GPT-4, GPT-3.5, o1, etc.)
+</ParamField>
+
+**Get your key:** [OpenAI Platform](https://platform.openai.com/api-keys)
+
+**Format:** `sk-...` (starts with `sk-`)
+
+**Models available:**
+- GPT-4o (recommended)
+- GPT-4 Turbo
+- GPT-3.5 Turbo
+- o1-preview (reasoning model)
+- o1-mini
+
+**Example:**
+```bash
+OPENAI_API_KEY=sk-proj-abc123def456...
+```
+
+### Anthropic Claude
+
+<ParamField path="ANTHROPIC_API_KEY" type="string" required>
+  API key for Anthropic Claude models (Claude 3.5 Sonnet, Claude 3 Opus, etc.)
+</ParamField>
+
+**Get your key:** [Anthropic Console](https://console.anthropic.com/)
+
+**Format:** `sk-ant-...` (starts with `sk-ant-`)
+
+**Models available:**
+- Claude 3.5 Sonnet (recommended)
+- Claude 3 Opus
+- Claude 3 Sonnet
+- Claude 3 Haiku
+
+**Example:**
+```bash
+ANTHROPIC_API_KEY=sk-ant-api03-...
+```
+
+### Google Gemini
+
+<ParamField path="GOOGLE_API_KEY" type="string" required>
+  API key for Google Gemini models
+</ParamField>
+
+**Get your key:** [Google AI Studio](https://makersuite.google.com/app/apikey)
+
+**Format:** `AI...` (starts with `AI`)
+
+**Models available:**
+- Gemini 1.5 Pro (recommended)
+- Gemini 1.5 Flash
+- Gemini 1.0 Pro
+
+**Example:**
+```bash
+GOOGLE_API_KEY=AIzaSy...
+```
+
+### Mistral AI
+
+<ParamField path="MISTRAL_API_KEY" type="string" required>
+  API key for Mistral AI models
+</ParamField>
+
+**Get your key:** [Mistral AI Console](https://console.mistral.ai/)
+
+**Models available:**
+- Mistral Large
+- Mistral Medium
+- Mistral Small
+
+**Example:**
+```bash
+MISTRAL_API_KEY=...
+```
+
+### Groq
+
+<ParamField path="GROQ_API_KEY" type="string" required>
+  API key for Groq cloud (fast inference for open models)
+</ParamField>
+
+**Get your key:** [Groq Console](https://console.groq.com/)
+
+**Models available:**
+- Llama 3 70B
+- Mixtral 8x7B
+- Gemma 7B
+
+**Features:**
+- Extremely fast inference speeds
+- Free tier available
+- Open source models
+
+**Example:**
+```bash
+GROQ_API_KEY=gsk_...
+```
+
+## Local LLM Endpoints
+
+### Ollama
+
+<ParamField path="OLLAMA_ENDPOINT" type="string" default="http://localhost:11434">
+  URL for local Ollama instance
+</ParamField>
+
+**Setup Ollama:**
+
+```bash
+# Install Ollama
+curl -fsSL https://ollama.com/install.sh | sh
+
+# Pull a model
+ollama pull llama3
+
+# Verify it's running
+curl http://localhost:11434/api/tags
+```
+
+**Configuration:**
+```bash
+OLLAMA_ENDPOINT=http://localhost:11434
+```
+
+**Remote Ollama:**
+```bash
+OLLAMA_ENDPOINT=http://ollama-server.internal:11434
+```
+
+**Benefits:**
+- No API costs
+- Data stays on-premises
+- No rate limits
+- Offline operation
+
+**Considerations:**
+- Requires local GPU for good performance
+- Slower than cloud APIs
+- Smaller context windows
+
+### LM Studio
+
+<ParamField path="LM_STUDIO_ENDPOINT" type="string" default="http://localhost:1234">
+  URL for local LM Studio server
+</ParamField>
+
+**Setup LM Studio:**
+
+1. Download from [lmstudio.ai](https://lmstudio.ai/)
+2. Load a model (e.g., Llama 3, Mistral)
+3. Start local server (default port 1234)
+
+**Configuration:**
+```bash
+LM_STUDIO_ENDPOINT=http://localhost:1234
+```
+
+**Benefits:**
+- User-friendly GUI
+- Easy model management
+- No API costs
+- Privacy-focused
+
+## GitHub Integration
+
+<ParamField path="GITHUB_API_KEY" type="string" optional>
+  Personal access token for GitHub repository analysis
+</ParamField>
+
+**Purpose:** Enables STRIDE GPT to analyze GitHub repositories and generate threat models from repository code.
+
+**Get your token:** [GitHub Personal Access Tokens](https://github.com/settings/tokens)
+
+**Required scopes:**
+- `repo` (for private repositories)
+- `public_repo` (for public repositories only)
+
+**Example:**
+```bash
+GITHUB_API_KEY=ghp_...
+```
+
+**Usage:**
+- Paste GitHub repository URL in STRIDE GPT
+- Application analyzes repository structure
+- Generates threat model based on actual code
+
+<Info>
+  GitHub token is optional. Without it, you can still use STRIDE GPT with manual application descriptions or architecture diagrams.
+</Info>
+
+## Streamlit Configuration
+
+### XSRF Protection
+
+<ParamField path="STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION" type="boolean" default="true">
+  Enable Cross-Site Request Forgery protection
+</ParamField>
+
+**Recommendation:** Always keep enabled for production.
+
+```bash
+STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION=true
+```
+
+### Additional Streamlit Settings
+
+These can be configured via environment variables or `.streamlit/config.toml`:
+
+```bash
+# Server configuration
+STREAMLIT_SERVER_PORT=8501
+STREAMLIT_SERVER_ADDRESS=0.0.0.0
+STREAMLIT_SERVER_HEADLESS=true
+
+# Browser configuration
+STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+
+# Theme (optional)
+STREAMLIT_THEME_PRIMARY_COLOR="#FF4B4B"
+STREAMLIT_THEME_BACKGROUND_COLOR="#FFFFFF"
+```
+
+## Complete .env Example
+
+```bash .env
+# ===========================================
+# STRIDE GPT Environment Configuration
+# ===========================================
+
+# --- Required: LLM Provider API Keys ---
+# Configure at least one provider
+
+# OpenAI (GPT-4o recommended)
+OPENAI_API_KEY=sk-proj-abc123...
+
+# Anthropic Claude (Claude 3.5 Sonnet recommended)
+ANTHROPIC_API_KEY=sk-ant-api03-...
+
+# Google Gemini
+GOOGLE_API_KEY=AIzaSy...
+
+# Mistral AI
+MISTRAL_API_KEY=...
+
+# Groq (fast inference)
+GROQ_API_KEY=gsk_...
+
+# --- Optional: Local LLM Endpoints ---
+
+# Ollama (local open-source models)
+OLLAMA_ENDPOINT=http://localhost:11434
+
+# LM Studio (local GUI-based LLM server)
+LM_STUDIO_ENDPOINT=http://localhost:1234
+
+# --- Optional: GitHub Integration ---
+
+# GitHub Personal Access Token (for repository analysis)
+GITHUB_API_KEY=ghp_...
+
+# --- Optional: Streamlit Configuration ---
+
+# Security
+STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION=true
+
+# Server settings
+STREAMLIT_SERVER_PORT=8501
+STREAMLIT_SERVER_ADDRESS=0.0.0.0
+STREAMLIT_SERVER_HEADLESS=true
+
+# Privacy
+STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+```
+
+## Environment-Specific Configurations
+
+### Development
+
+```bash .env.development
+# Use cheaper/faster models for development
+OPENAI_API_KEY=sk-...
+ANTHROPIC_API_KEY=sk-ant-...
+
+# Enable local models for offline development
+OLLAMA_ENDPOINT=http://localhost:11434
+
+# GitHub token for testing repository analysis
+GITHUB_API_KEY=ghp_...
+
+# Development settings
+STREAMLIT_SERVER_PORT=8501
+STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+```
+
+### Production
+
+```bash .env.production
+# Use best models for production
+OPENAI_API_KEY=${VAULT_OPENAI_KEY}
+ANTHROPIC_API_KEY=${VAULT_ANTHROPIC_KEY}
+
+# Security hardening
+STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION=true
+STREAMLIT_SERVER_HEADLESS=true
+
+# No usage tracking
+STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+```
+
+## Security Best Practices
+
+<Warning>
+  Never commit `.env` files to version control. Always use `.gitignore`.
+</Warning>
+
+### Protect Your API Keys
+
+<AccordionGroup>
+  <Accordion title="Use .gitignore">
+    Ensure `.env` is in your `.gitignore`:
+    ```bash .gitignore
+    .env
+    .env.*
+    !.env.example
+    ```
+  </Accordion>
+
+  <Accordion title="Use Secrets Management">
+    For production, use proper secrets management:
+    - AWS Secrets Manager
+    - HashiCorp Vault
+    - Azure Key Vault
+    - Google Secret Manager
+    - Docker Secrets (Swarm)
+    - Kubernetes Secrets
+  </Accordion>
+
+  <Accordion title="Rotate Keys Regularly">
+    - Rotate API keys every 90 days
+    - Use separate keys for dev/staging/prod
+    - Revoke unused keys immediately
+    - Monitor API key usage for anomalies
+  </Accordion>
+
+  <Accordion title="Principle of Least Privilege">
+    - Use read-only GitHub tokens when possible
+    - Create separate API keys per environment
+    - Limit API key permissions to minimum required
+    - Use service accounts, not personal keys
+  </Accordion>
+</AccordionGroup>
+
+### Docker Secrets Example
+
+```bash
+# Create secrets
+echo "sk-..." | docker secret create openai_api_key -
+echo "sk-ant-..." | docker secret create anthropic_api_key -
+
+# Modify docker-compose.yml
+services:
+  stride-gpt:
+    secrets:
+      - openai_api_key
+      - anthropic_api_key
+    environment:
+      - OPENAI_API_KEY_FILE=/run/secrets/openai_api_key
+      - ANTHROPIC_API_KEY_FILE=/run/secrets/anthropic_api_key
+
+secrets:
+  openai_api_key:
+    external: true
+  anthropic_api_key:
+    external: true
+```
+
+## Validation and Testing
+
+### Verify Configuration
+
+```bash
+# Check if environment variables are loaded
+docker-compose config
+
+# Test API key validity
+python -c "import os; from dotenv import load_dotenv; load_dotenv(); print('OpenAI:', 'OK' if os.getenv('OPENAI_API_KEY') else 'MISSING')"
+```
+
+### Test LLM Providers
+
+<Tabs>
+  <Tab title="OpenAI">
+    ```bash
+    curl https://api.openai.com/v1/models \
+      -H "Authorization: Bearer $OPENAI_API_KEY"
+    ```
+  </Tab>
+
+  <Tab title="Anthropic">
+    ```bash
+    curl https://api.anthropic.com/v1/messages \
+      -H "x-api-key: $ANTHROPIC_API_KEY" \
+      -H "anthropic-version: 2023-06-01" \
+      -H "content-type: application/json" \
+      -d '{"model":"claude-3-5-sonnet-20241022","max_tokens":1,"messages":[{"role":"user","content":"Hi"}]}'
+    ```
+  </Tab>
+
+  <Tab title="Ollama">
+    ```bash
+    curl http://localhost:11434/api/tags
+    ```
+  </Tab>
+
+  <Tab title="GitHub">
+    ```bash
+    curl -H "Authorization: token $GITHUB_API_KEY" \
+      https://api.github.com/user
+    ```
+  </Tab>
+</Tabs>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Environment variables not loading">
+    **Symptoms:** STRIDE GPT can't find API keys
+
+    **Solutions:**
+    1. Verify `.env` file exists in project root
+    2. Check file is named exactly `.env` (not `.env.txt`)
+    3. Ensure no spaces around `=` in `.env`:
+       ```bash
+       # Correct
+       OPENAI_API_KEY=sk-...
+       
+       # Wrong
+       OPENAI_API_KEY = sk-...
+       ```
+    4. For Docker: ensure `env_file` is specified in `docker-compose.yml`
+  </Accordion>
+
+  <Accordion title="Invalid API key errors">
+    **Common causes:**
+    - Key has expired or been revoked
+    - Incorrect key format (extra spaces, missing prefix)
+    - Key doesn't have required permissions
+    - Using wrong API key for provider
+
+    **Solutions:**
+    1. Regenerate API key from provider console
+    2. Check for copy-paste errors (trailing spaces)
+    3. Verify key format matches provider requirements
+    4. Test key directly with provider API (see Validation section)
+  </Accordion>
+
+  <Accordion title="Ollama/LM Studio connection failed">
+    **Symptoms:** Can't connect to local LLM server
+
+    **Solutions:**
+    1. Verify server is running:
+       ```bash
+       curl http://localhost:11434/api/tags  # Ollama
+       curl http://localhost:1234/v1/models  # LM Studio
+       ```
+    2. Check correct port number
+    3. For Docker: use `host.docker.internal` instead of `localhost`:
+       ```bash
+       OLLAMA_ENDPOINT=http://host.docker.internal:11434
+       ```
+    4. Verify firewall allows connections
+  </Accordion>
+
+  <Accordion title="GitHub repository analysis not working">
+    **Symptoms:** Can't analyze GitHub repositories
+
+    **Solutions:**
+    1. Verify `GITHUB_API_KEY` is set
+    2. Check token has `repo` scope
+    3. For GitHub Enterprise, ensure URL is correct
+    4. Test token:
+       ```bash
+       curl -H "Authorization: token $GITHUB_API_KEY" \
+         https://api.github.com/user
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Cost Management
+
+### API Usage Monitoring
+
+<Info>
+  Monitor your API usage to avoid unexpected costs.
+</Info>
+
+**Check usage dashboards:**
+- [OpenAI Usage](https://platform.openai.com/usage)
+- [Anthropic Console](https://console.anthropic.com/)
+- [Google AI Studio](https://makersuite.google.com/)
+
+**Set spending limits:**
+- Configure usage alerts in each provider's console
+- Set monthly budget caps
+- Monitor token consumption per threat model
+
+### Cost-Effective Strategies
+
+<CardGroup cols={2}>
+  <Card title="Use Cheaper Models" icon="dollar-sign">
+    - Development: GPT-3.5 Turbo, Claude 3 Haiku
+    - Production: GPT-4o, Claude 3.5 Sonnet
+    - Testing: Ollama (free, local)
+  </Card>
+
+  <Card title="Local Models" icon="server">
+    - Zero API costs
+    - Use Ollama or LM Studio
+    - Good for development/testing
+    - Trade-off: slower, less capable
+  </Card>
+
+  <Card title="Groq for Speed" icon="bolt">
+    - Free tier available
+    - Extremely fast inference
+    - Open source models
+    - Good for prototyping
+  </Card>
+
+  <Card title="Provider Rotation" icon="rotate">
+    - Configure multiple providers
+    - Switch based on availability
+    - Use provider-specific strengths
+    - Fallback options
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Docker Deployment" icon="docker" href="/deployment/docker">
+    Deploy with Docker and Docker Compose
+  </Card>
+
+  <Card title="Enterprise Setup" icon="building" href="/deployment/enterprise">
+    Production deployment and organizational customization
+  </Card>
+</CardGroup>

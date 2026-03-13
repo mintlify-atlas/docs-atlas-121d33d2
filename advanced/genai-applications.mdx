@@ -1,0 +1,193 @@
+---
+title: 'Generative AI Applications'
+description: 'Threat modeling for LLM-powered applications with OWASP LLM Top 10'
+icon: 'sparkles'
+---
+
+## Overview
+
+When you select "Generative AI application" as your application type, STRIDE GPT analyzes your system using both traditional STRIDE categories and the **OWASP Top 10 for LLM Applications 2025**.
+
+## OWASP LLM Top 10 (2025)
+
+STRIDE GPT maps OWASP LLM01-LLM10 risks to STRIDE categories for comprehensive threat coverage:
+
+### Spoofing
+
+- **LLM01 - Prompt Injection**: Attacker crafts inputs that override system prompts or instructions, making the LLM impersonate other entities or bypass intended behavior
+- **LLM07 - System Prompt Leakage**: Extraction of system prompts reveals intended identity/behavior, enabling more targeted spoofing
+
+### Tampering
+
+- **LLM01 - Prompt Injection**: Direct or indirect injection that manipulates LLM behavior or outputs
+- **LLM04 - Data and Model Poisoning**: Malicious modification of training data, fine-tuning data, or embeddings
+- **LLM08 - Vector and Embedding Weaknesses**: Manipulation of RAG data or embeddings to alter retrieval results
+
+### Repudiation
+
+- **LLM09 - Misinformation**: LLM generates false information that users act upon; difficult to attribute accountability
+- Lack of audit trails for LLM decision-making and content generation
+
+### Information Disclosure
+
+- **LLM02 - Sensitive Information Disclosure**: LLM reveals training data, PII, credentials, or proprietary information
+- **LLM07 - System Prompt Leakage**: Exposure of confidential system instructions, business logic, or secrets embedded in prompts
+- **LLM08 - Vector and Embedding Weaknesses**: Information leakage through embeddings or cross-tenant RAG data
+
+### Denial of Service
+
+- **LLM10 - Unbounded Consumption**: Resource exhaustion through expensive queries, long contexts, or repeated requests
+- **LLM04 - Data and Model Poisoning**: Model performance degradation through poisoned training data
+
+### Elevation of Privilege
+
+- **LLM05 - Improper Output Handling**: LLM output passed to downstream systems without validation enables command injection, XSS, SSRF
+- **LLM06 - Excessive Agency**: LLM granted excessive permissions or autonomy to perform actions
+- **LLM03 - Supply Chain**: Compromised models, plugins, or dependencies introduce backdoors or malicious capabilities
+
+## Critical LLM Risks
+
+STRIDE GPT evaluates all OWASP LLM risks for your application:
+
+### LLM01 - Prompt Injection
+
+**Question**: Can users or external content manipulate the LLM's behavior through crafted inputs?
+
+**Example Threat**: "An attacker injects malicious instructions through user-uploaded documents that are processed by the RAG system, causing the LLM to provide misleading financial advice."
+
+### LLM02 - Sensitive Information Disclosure
+
+**Question**: Could the LLM leak training data, PII, or secrets in its responses?
+
+**Example Threat**: "The LLM inadvertently reveals PII from its training data when users ask questions similar to training examples."
+
+### LLM03 - Supply Chain
+
+**Question**: Are models, plugins, and dependencies from trusted sources with integrity verification?
+
+**Example Threat**: "A compromised third-party model plugin contains a backdoor that exfiltrates user queries to an attacker-controlled server."
+
+### LLM04 - Data and Model Poisoning
+
+**Question**: Could training data, fine-tuning data, or RAG content be poisoned?
+
+**Example Threat**: "An attacker uploads malicious documents to the knowledge base that poison the RAG system, causing the model to recommend insecure coding practices."
+
+### LLM05 - Improper Output Handling
+
+**Question**: Is LLM output validated and sanitized before use in downstream systems?
+
+**Example Threat**: "LLM output containing user-controlled content is passed to a SQL query without sanitization, enabling SQL injection."
+
+### LLM06 - Excessive Agency
+
+**Question**: Does the LLM have appropriate limits on its actions and permissions?
+
+**Example Threat**: "The LLM has direct database write access without approval workflows, allowing it to delete critical data if prompted incorrectly."
+
+### LLM07 - System Prompt Leakage
+
+**Question**: Could system prompts containing secrets or logic be extracted?
+
+**Example Threat**: "The LLM reveals fragments of its system prompt containing API keys when users craft specific queries about its configuration."
+
+### LLM08 - Vector and Embedding Weaknesses
+
+**Question**: Are embeddings and RAG systems protected from manipulation and leakage?
+
+**Example Threat**: "An attacker crafts adversarial embeddings that surface sensitive documents from other tenants in a multi-tenant RAG system."
+
+### LLM09 - Misinformation
+
+**Question**: Could LLM hallucinations or false outputs cause harm if trusted?
+
+**Example Threat**: "The LLM hallucinates medical advice that contradicts established treatment protocols, potentially harming patients who follow the guidance."
+
+### LLM10 - Unbounded Consumption
+
+**Question**: Are there limits on resource consumption to prevent DoS and cost overruns?
+
+**Example Threat**: "An attacker submits thousands of requests with maximum token limits, exhausting API quotas and causing a $50,000 bill."
+
+## JSON Output Format
+
+For GenAI applications, threats include the `OWASP_LLM` field:
+
+```json
+{
+  "threat_model": [
+    {
+      "Threat Type": "Tampering",
+      "Scenario": "An attacker injects malicious instructions through user-uploaded documents that are processed by the RAG system, causing the LLM to provide misleading financial advice.",
+      "Potential Impact": "Users make poor decisions based on manipulated LLM outputs, leading to financial losses.",
+      "OWASP_LLM": "LLM01"
+    },
+    {
+      "Threat Type": "Information Disclosure",
+      "Scenario": "The LLM inadvertently reveals PII from its training data when users ask questions similar to training examples.",
+      "Potential Impact": "Privacy breach exposing customer personal information.",
+      "OWASP_LLM": "LLM02"
+    },
+    {
+      "Threat Type": "Elevation of Privilege",
+      "Scenario": "LLM output containing user-controlled content is passed to a SQL query without sanitization, enabling SQL injection.",
+      "Potential Impact": "Database compromise and unauthorized data access.",
+      "OWASP_LLM": "LLM05"
+    }
+  ],
+  "improvement_suggestions": [
+    "Describe how user inputs are validated before being sent to the LLM.",
+    "Clarify what sensitive data the LLM has access to via RAG or fine-tuning.",
+    "Detail how LLM outputs are sanitized before use in downstream systems.",
+    "Specify rate limiting and cost controls for LLM API usage."
+  ]
+}
+```
+
+## Improvement Suggestions
+
+For GenAI applications, STRIDE GPT asks for clarification on:
+
+- How user inputs are validated before being sent to the LLM
+- What sensitive data the LLM has access to via RAG or fine-tuning
+- How LLM outputs are sanitized before use in downstream systems
+- Rate limiting and cost controls for LLM API usage
+- Authentication and authorization for LLM API access
+- Audit logging of LLM interactions
+- Model provenance and supply chain verification
+
+## Example Application Description
+
+```text
+A customer support chatbot powered by GPT-5.2 that answers questions about
+our products using a RAG system. The RAG system ingests product documentation
+from our knowledge base stored in Pinecone. Users authenticate with OAuth2,
+and the chatbot has access to user profile information to personalize responses.
+LLM outputs are displayed directly to users without sanitization.
+```
+
+This description would trigger threats related to:
+- RAG poisoning (LLM04, LLM08)
+- Prompt injection via user queries (LLM01)
+- PII disclosure from user profiles (LLM02)
+- Improper output handling (LLM05)
+- Cross-tenant data leakage in Pinecone (LLM08)
+
+## When to Use GenAI vs. Agentic
+
+**Choose "Generative AI application" when**:
+- Your LLM generates content but doesn't take autonomous actions
+- You're building a chatbot, content generator, or code assistant
+- The LLM doesn't have tool/function calling capabilities
+- There's no persistent memory or agent state
+
+**Choose "Agentic AI application" when**:
+- Your AI agent can execute tools/functions autonomously
+- The system involves multi-agent orchestration
+- Agents have persistent memory or state across sessions
+- Code execution or sandbox environments are involved
+- The system uses agent frameworks (LangChain, CrewAI, AutoGen)
+
+<Card title="Agentic AI Applications" icon="robot" href="/advanced/agentic-ai">
+  Learn about threat modeling for autonomous AI agents with OWASP ASI
+</Card>

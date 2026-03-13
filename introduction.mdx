@@ -1,0 +1,153 @@
+---
+title: "Introduction"
+description: "AI-powered threat modeling using the STRIDE methodology"
+---
+
+<img
+  className="block"
+  src="https://raw.githubusercontent.com/mrwadams/stride-gpt/main/stride-gpt-logo.png"
+  alt="STRIDE GPT Logo"
+/>
+
+## What is STRIDE GPT?
+
+STRIDE GPT is an AI-powered threat modeling tool that leverages Large Language Models (LLMs) to generate comprehensive threat models and attack trees for applications based on the STRIDE methodology. By providing application details such as type, authentication methods, and deployment context, you receive detailed security analysis with actionable insights.
+
+<CardGroup cols={2}>
+  <Card
+    title="Quick Start"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Get up and running in minutes with our quickstart guide
+  </Card>
+  <Card
+    title="Installation"
+    icon="download"
+    href="/installation"
+  >
+    Install STRIDE GPT locally or with Docker
+  </Card>
+  <Card
+    title="STRIDE Methodology"
+    icon="shield-halved"
+    href="/reference/stride-overview"
+  >
+    Learn about the STRIDE threat modeling framework
+  </Card>
+  <Card
+    title="LLM Providers"
+    icon="brain"
+    href="/providers/overview"
+  >
+    Choose from multiple AI model providers
+  </Card>
+</CardGroup>
+
+## Key Features
+
+<AccordionGroup>
+  <Accordion title="AI-Powered Threat Modeling" icon="brain">
+    Generate comprehensive threat models using STRIDE methodology with support for multiple LLM providers including OpenAI, Anthropic, Google, Mistral, Groq, and local models via Ollama or LM Studio.
+  </Accordion>
+  
+  <Accordion title="Agentic & GenAI Support" icon="robot">
+    Specialized threat modeling for agentic AI systems with OWASP Top 10 for Agentic Applications (ASI) integration, and GenAI applications with OWASP LLM Top 10 integration.
+  </Accordion>
+  
+  <Accordion title="Attack Tree Generation" icon="sitemap">
+    Automatically generate and visualize attack trees using Mermaid diagrams to enumerate possible attack paths and understand threat vectors.
+  </Accordion>
+  
+  <Accordion title="DREAD Risk Scoring" icon="gauge-high">
+    Assess and prioritize threats using the DREAD (Damage, Reproducibility, Exploitability, Affected Users, Discoverability) risk scoring methodology.
+  </Accordion>
+  
+  <Accordion title="Mitigation Suggestions" icon="shield-check">
+    Receive AI-generated mitigation strategies for identified threats, helping you develop comprehensive security controls.
+  </Accordion>
+  
+  <Accordion title="Multi-Modal Analysis" icon="image">
+    Upload architecture diagrams, flowcharts, and other visual representations to enhance threat modeling across all supported vision-capable models.
+  </Accordion>
+  
+  <Accordion title="GitHub Repository Analysis" icon="github">
+    Analyze GitHub repositories (including GitHub Enterprise) to automatically generate threat models based on README files and key project files.
+  </Accordion>
+  
+  <Accordion title="Test Case Generation" icon="vial">
+    Generate Gherkin test cases based on identified threats to integrate security considerations into your testing process.
+  </Accordion>
+</AccordionGroup>
+
+## How It Works
+
+<Steps>
+  <Step title="Describe Your Application">
+    Provide details about your application including type, authentication methods, internet-facing status, and sensitive data processing.
+  </Step>
+  
+  <Step title="Choose Your LLM Provider">
+    Select from multiple AI model providers based on your needs - cloud-based services or local models for enhanced privacy.
+  </Step>
+  
+  <Step title="Generate Threat Model">
+    STRIDE GPT analyzes your application and generates a comprehensive threat model using the STRIDE methodology.
+  </Step>
+  
+  <Step title="Review & Export">
+    Review generated threats, attack trees, risk scores, and mitigations. Download all outputs in Markdown format.
+  </Step>
+</Steps>
+
+## Privacy & Security
+
+<Note>
+STRIDE GPT does not store any application details or generated threat models. All data remains in your session and is never persisted to disk or transmitted to third parties beyond your chosen LLM provider.
+</Note>
+
+<CardGroup cols={2}>
+  <Card
+    title="Security Best Practices"
+    icon="lock"
+    href="/security/best-practices"
+  >
+    Learn how to use STRIDE GPT securely
+  </Card>
+  <Card
+    title="Data Privacy"
+    icon="user-shield"
+    href="/security/data-privacy"
+  >
+    Understand data handling and privacy considerations
+  </Card>
+</CardGroup>
+
+## Use Cases
+
+- **Development Teams**: Integrate threat modeling early in the development lifecycle
+- **Security Engineers**: Quickly generate comprehensive threat assessments for applications
+- **Cloud Architects**: Analyze cloud deployments and identify security vulnerabilities
+- **AI/ML Teams**: Assess security risks in agentic AI and GenAI applications
+- **Enterprise Security**: Deploy internally with custom organizational controls
+
+## Community & Support
+
+STRIDE GPT is open source and licensed under MIT. Contributions are welcome!
+
+<CardGroup cols={2}>
+  <Card
+    title="GitHub Repository"
+    icon="github"
+    href="https://github.com/mrwadams/stride-gpt"
+  >
+    View source code and contribute
+  </Card>
+  <Card
+    title="Report Issues"
+    icon="bug"
+    href="https://github.com/mrwadams/stride-gpt/issues"
+  >
+    Report bugs or request features
+  </Card>
+</CardGroup>

@@ -1,0 +1,486 @@
+---
+title: 'Docker Deployment'
+description: 'Deploy STRIDE GPT using Docker and Docker Compose with production-ready configuration'
+icon: 'docker'
+---
+
+## Overview
+
+STRIDE GPT provides a production-ready Docker configuration with security hardening, resource limits, and health checks. This guide covers both local development and production deployment scenarios.
+
+## Quick Start
+
+### Prerequisites
+
+- Docker 20.10 or later
+- Docker Compose 2.0 or later
+- API keys for your chosen LLM provider(s)
+
+### Basic Deployment
+
+1. **Clone the repository:**
+
+```bash
+git clone https://github.com/mrwadams/stride-gpt.git
+cd stride-gpt
+```
+
+2. **Create environment file:**
+
+```bash
+cp .env.example .env
+# Edit .env with your API keys
+```
+
+3. **Build and run:**
+
+```bash
+docker-compose up -d
+```
+
+4. **Access the application:**
+
+Open your browser to `http://localhost:8501`
+
+## Docker Configuration
+
+### Dockerfile
+
+The Dockerfile implements security best practices:
+
+```dockerfile
+# Pinned base image with SHA256 for reproducibility
+FROM python:3.12-slim@sha256:d86b4c74b936c438cd4cc3a9f7256b9a7c27ad68c7caf8c205e18d9845af0164
+
+# Non-root user execution
+RUN groupadd --gid 1000 appuser && \
+    useradd --uid 1000 --gid 1000 -ms /bin/bash appuser
+
+WORKDIR /home/appuser
+COPY --chown=appuser:appuser . /home/appuser
+
+USER appuser
+
+# Virtual environment for dependency isolation
+RUN python -m venv /home/appuser/venv
+RUN /home/appuser/venv/bin/pip install --no-cache-dir -r requirements.txt
+
+# Health check endpoint
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD curl --fail http://localhost:8501/_stcore/health
+
+# Secure Streamlit configuration
+ENTRYPOINT ["streamlit", "run", "main.py", \
+            "--server.port=8501", \
+            "--server.address=0.0.0.0", \
+            "--server.enableXsrfProtection=true"]
+```
+
+**Key security features:**
+- Non-root user execution (UID/GID 1000)
+- Pinned base image with SHA256 digest
+- No-cache pip installations to reduce image size
+- XSRF protection enabled by default
+- Health check for container orchestration
+
+### Docker Compose Configuration
+
+The `docker-compose.yml` file includes production-ready settings:
+
+```yaml
+services:
+  stride-gpt:
+    build: .
+    ports:
+      - "8501:8501"
+
+    # Security settings
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+
+    # Writable temporary filesystems for Streamlit
+    tmpfs:
+      - /tmp:noexec,nosuid,size=100m
+      - /home/appuser/.streamlit:noexec,nosuid,size=50m
+      - /home/appuser/.cache:noexec,nosuid,size=100m
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+    # Environment variables
+    environment:
+      - STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION=true
+    env_file:
+      - .env
+
+    # Run as non-root
+    user: "1000:1000"
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+    # Restart policy
+    restart: unless-stopped
+```
+
+## Security Hardening
+
+### Container Security
+
+<AccordionGroup>
+  <Accordion title="Security Options">
+    - **no-new-privileges**: Prevents privilege escalation
+    - **cap_drop: ALL**: Removes all Linux capabilities
+    - **cap_add: NET_BIND_SERVICE**: Adds only required capability for port binding
+    - **User 1000:1000**: Runs as non-root user
+  </Accordion>
+
+  <Accordion title="Filesystem Security">
+    - **tmpfs mounts**: Temporary filesystems that don't persist
+    - **noexec**: Prevents execution from temp directories
+    - **nosuid**: Prevents SUID bit usage
+    - **Size limits**: Prevents disk exhaustion attacks
+  </Accordion>
+
+  <Accordion title="Resource Limits">
+    - **CPU limit**: 2.0 cores maximum
+    - **Memory limit**: 2GB maximum
+    - **CPU reservation**: 0.5 cores minimum
+    - **Memory reservation**: 512MB minimum
+  </Accordion>
+</AccordionGroup>
+
+### Network Security
+
+<Warning>
+  The default configuration exposes port 8501 to all interfaces (0.0.0.0). For production deployments, use a reverse proxy.
+</Warning>
+
+**Recommended production setup:**
+
+```yaml
+services:
+  stride-gpt:
+    # ... other settings ...
+    ports:
+      - "127.0.0.1:8501:8501"  # Bind to localhost only
+    networks:
+      - internal
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    networks:
+      - internal
+    depends_on:
+      - stride-gpt
+
+networks:
+  internal:
+    driver: bridge
+```
+
+## Production Deployment
+
+### Using Docker Secrets
+
+<Warning>
+  Never use `.env` files in production. Use proper secrets management.
+</Warning>
+
+**Docker Swarm:**
+
+```bash
+# Create secrets
+echo "sk-..." | docker secret create openai_api_key -
+echo "sk-ant-..." | docker secret create anthropic_api_key -
+
+# Deploy with secrets
+docker service create \
+  --name stride-gpt \
+  --secret openai_api_key \
+  --secret anthropic_api_key \
+  --publish 8501:8501 \
+  stride-gpt:latest
+```
+
+**Reading secrets in container:**
+
+```python
+# Modify to read from /run/secrets/
+import os
+
+def get_secret(secret_name):
+    secret_path = f"/run/secrets/{secret_name}"
+    if os.path.exists(secret_path):
+        with open(secret_path) as f:
+            return f.read().strip()
+    return os.getenv(secret_name.upper())
+
+openai_api_key = get_secret("openai_api_key")
+```
+
+### Cloud Secrets Management
+
+<Tabs>
+  <Tab title="AWS Secrets Manager">
+    ```bash
+    # Fetch secret and pass as environment variable
+    docker run -d \
+      -p 8501:8501 \
+      -e OPENAI_API_KEY=$(aws secretsmanager get-secret-value \
+        --secret-id prod/stride-gpt/openai \
+        --query SecretString \
+        --output text) \
+      stride-gpt:latest
+    ```
+  </Tab>
+
+  <Tab title="HashiCorp Vault">
+    ```bash
+    # Using Vault agent or direct API call
+    docker run -d \
+      -p 8501:8501 \
+      -e OPENAI_API_KEY=$(vault kv get -field=api_key secret/stride-gpt/openai) \
+      stride-gpt:latest
+    ```
+  </Tab>
+
+  <Tab title="Azure Key Vault">
+    ```bash
+    # Using Azure CLI
+    docker run -d \
+      -p 8501:8501 \
+      -e OPENAI_API_KEY=$(az keyvault secret show \
+        --name openai-api-key \
+        --vault-name stride-gpt-kv \
+        --query value -o tsv) \
+      stride-gpt:latest
+    ```
+  </Tab>
+</Tabs>
+
+### Persistent Storage
+
+By default, STRIDE GPT is stateless. To persist user data or cache:
+
+```yaml
+services:
+  stride-gpt:
+    # ... other settings ...
+    volumes:
+      - stride-data:/home/appuser/data
+      - stride-cache:/home/appuser/.cache
+
+volumes:
+  stride-data:
+    driver: local
+  stride-cache:
+    driver: local
+```
+
+## Monitoring and Logging
+
+### Health Checks
+
+The container includes a health check endpoint:
+
+```bash
+# Check container health
+docker ps
+# Look for "healthy" status
+
+# Manual health check
+curl http://localhost:8501/_stcore/health
+```
+
+### Logging
+
+**View logs:**
+
+```bash
+# Docker Compose
+docker-compose logs -f stride-gpt
+
+# Docker
+docker logs -f <container_id>
+```
+
+**Configure log rotation:**
+
+```yaml
+services:
+  stride-gpt:
+    # ... other settings ...
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+```
+
+### Monitoring with Prometheus
+
+```yaml
+services:
+  stride-gpt:
+    # ... other settings ...
+    labels:
+      - "prometheus.scrape=true"
+      - "prometheus.port=8501"
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+```
+
+## Multi-Stage Builds
+
+For production, consider a multi-stage build to reduce image size:
+
+```dockerfile
+# Build stage
+FROM python:3.12-slim AS builder
+WORKDIR /app
+COPY requirements.txt .
+RUN python -m venv /app/venv && \
+    /app/venv/bin/pip install --no-cache-dir -r requirements.txt
+
+# Runtime stage
+FROM python:3.12-slim@sha256:d86b4c74b936c438cd4cc3a9f7256b9a7c27ad68c7caf8c205e18d9845af0164
+
+RUN groupadd --gid 1000 appuser && \
+    useradd --uid 1000 --gid 1000 -ms /bin/bash appuser
+
+WORKDIR /home/appuser
+COPY --from=builder /app/venv /home/appuser/venv
+COPY --chown=appuser:appuser . /home/appuser
+
+USER appuser
+ENV PATH="/home/appuser/venv/bin:$PATH"
+
+EXPOSE 8501
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD curl --fail http://localhost:8501/_stcore/health
+
+ENTRYPOINT ["streamlit", "run", "main.py", \
+            "--server.port=8501", \
+            "--server.address=0.0.0.0", \
+            "--server.enableXsrfProtection=true"]
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Container won't start">
+    **Check logs:**
+    ```bash
+    docker-compose logs stride-gpt
+    ```
+
+    **Common issues:**
+    - Missing API keys in `.env`
+    - Port 8501 already in use
+    - Insufficient memory allocated to Docker
+  </Accordion>
+
+  <Accordion title="Permission denied errors">
+    **Solution:**
+    ```bash
+    # Fix ownership of local files
+    sudo chown -R 1000:1000 .
+    ```
+  </Accordion>
+
+  <Accordion title="Health check failing">
+    **Debug:**
+    ```bash
+    # Check if Streamlit is running
+    docker exec <container_id> curl localhost:8501/_stcore/health
+    
+    # Check Streamlit logs
+    docker logs <container_id>
+    ```
+  </Accordion>
+
+  <Accordion title="Out of memory errors">
+    **Increase memory limit:**
+    ```yaml
+    deploy:
+      resources:
+        limits:
+          memory: 4G  # Increase from 2G
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Security" icon="shield-halved">
+    - Always run as non-root user
+    - Use secrets management, never commit API keys
+    - Enable XSRF protection
+    - Keep base images updated
+    - Scan images for vulnerabilities
+  </Card>
+
+  <Card title="Performance" icon="gauge-high">
+    - Set appropriate resource limits
+    - Use multi-stage builds
+    - Enable layer caching
+    - Monitor memory usage
+    - Configure log rotation
+  </Card>
+
+  <Card title="Reliability" icon="heart-pulse">
+    - Implement health checks
+    - Configure restart policies
+    - Use volume mounts for persistence
+    - Set up monitoring and alerts
+    - Test disaster recovery
+  </Card>
+
+  <Card title="Maintenance" icon="wrench">
+    - Pin image versions
+    - Document custom configurations
+    - Automate security updates
+    - Keep dependencies updated
+    - Regular backup testing
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Environment Variables" icon="gears" href="/deployment/environment-variables">
+    Configure API keys and application settings
+  </Card>
+
+  <Card title="Enterprise Deployment" icon="building" href="/deployment/enterprise">
+    Kubernetes, scaling, and organizational customization
+  </Card>
+</CardGroup>

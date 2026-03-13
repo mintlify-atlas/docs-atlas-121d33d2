@@ -1,0 +1,489 @@
+---
+title: 'GitHub Repository Analysis'
+description: 'Automatic codebase analysis for comprehensive threat modeling'
+icon: 'github'
+---
+
+## Overview
+
+STRIDE GPT can automatically analyze GitHub repositories to extract architectural details, dependencies, and code structure for threat modeling. This eliminates the need to manually describe your codebase.
+
+## Supported Platforms
+
+- **GitHub.com** (public and private repositories)
+- **GitHub Enterprise Server** (self-hosted instances)
+
+## How It Works
+
+### GitHub URL Input
+
+In the main application interface:
+
+1. Enter your GitHub API key in the sidebar
+2. Paste a repository URL: `https://github.com/owner/repo`
+3. The tool automatically analyzes the repository
+4. Results are added to the application description
+
+### GitHub Enterprise Support
+
+```python
+def analyze_github_repo(repo_url):
+    # Extract owner and repo name from URL
+    parsed_url = urlparse(repo_url)
+    parts = parsed_url.path.split("/")
+    owner = parts[-2]
+    repo_name = parts[-1]
+
+    # Initialize PyGithub with custom base_url for GitHub Enterprise
+    g = Github(
+        st.session_state.get("github_api_key", ""),
+        base_url=f"{parsed_url.scheme}://{parsed_url.hostname}/api/v3",
+    )
+
+    # Get the repository
+    repo = g.get_repo(f"{owner}/{repo_name}")
+    ...
+```
+
+**GitHub Enterprise URL format**: `https://github.yourcompany.com/owner/repo`
+
+The tool automatically detects the hostname and constructs the correct API endpoint (`/api/v3`).
+
+## Analysis Process
+
+### 1. Repository Structure Analysis
+
+```python
+# Get the default branch
+default_branch = repo.default_branch
+
+# Get the tree of the default branch
+tree = repo.get_git_tree(default_branch, recursive=True)
+
+# Get all code files
+code_files = [
+    file
+    for file in tree.tree
+    if file.type == "blob"
+    and file.path.endswith(
+        (
+            ".py",
+            ".js",
+            ".ts",
+            ".html",
+            ".css",
+            ".java",
+            ".go",
+            ".rb",
+            ".c",
+            ".cpp",
+            ".h",
+            ".cs",
+            ".php",
+        )
+    )
+]
+```
+
+### 2. README Prioritization
+
+```python
+# First, get the README to prioritize it
+readme_content = ""
+readme_tokens = 0
+try:
+    readme_file = repo.get_contents("README.md", ref=default_branch)
+    readme_content = base64.b64decode(readme_file.content).decode()
+    readme_tokens = estimate_tokens(readme_content, token_estimation_model)
+except:
+    try:
+        # Try lowercase readme.md as fallback
+        readme_file = repo.get_contents("readme.md", ref=default_branch)
+        readme_content = base64.b64decode(readme_file.content).decode()
+        readme_tokens = estimate_tokens(readme_content, token_estimation_model)
+    except:
+        st.warning("No README.md found in the repository.")
+```
+
+The README is prioritized because it often contains:
+- Project purpose and goals
+- Architecture overview
+- Technologies and frameworks used
+- Authentication/authorization approach
+- Deployment information
+
+### 3. File Importance Ranking
+
+```python
+def file_importance(file):
+    # Lower score means higher importance
+    if file.path.lower() in ["main.py", "app.py", "index.js", "package.json", "config.json"]:
+        return 0
+    if "test" in file.path.lower() or "spec" in file.path.lower():
+        return 3
+    if file.path.endswith((".py", ".js", ".ts", ".java", ".go")):
+        return 1
+    return 2
+
+code_files.sort(key=file_importance)
+```
+
+**Priority order**:
+1. Main entry points (main.py, app.py, index.js)
+2. Configuration files (package.json, config.json)
+3. Source code files (.py, .js, .ts, .java, .go)
+4. Supporting files (.html, .css)
+5. Test files (lowest priority)
+
+### 4. Smart File Summarization
+
+Instead of including entire files, STRIDE GPT extracts key information:
+
+```python
+def summarize_file(file_path, content):
+    # Extract imports based on file type
+    imports = []
+    if file_ext in ["py"]:
+        imports = re.findall(r"^import .*|^from .* import .*", content, re.MULTILINE)
+    elif file_ext in ["js", "ts"]:
+        imports = re.findall(
+            r"^import .*|^const .* = require\(.*\)|^import .* from .*", 
+            content, 
+            re.MULTILINE
+        )
+    elif file_ext in ["java"]:
+        imports = re.findall(r"^import .*;$", content, re.MULTILINE)
+    elif file_ext in ["go"]:
+        imports = re.findall(
+            r'^import \(.*?\)|^import ".*"', 
+            content, 
+            re.MULTILINE | re.DOTALL
+        )
+
+    # Extract functions
+    functions = []
+    if file_ext in ["py"]:
+        functions = re.findall(r"def .*\(.*\):", content, re.MULTILINE)
+    elif file_ext in ["js", "ts"]:
+        functions = re.findall(
+            r"function .*\(.*\) {|const .* = \(.*\) =>|.*: function\(.*\)", 
+            content, 
+            re.MULTILINE
+        )
+    elif file_ext in ["java", "c", "cpp", "cs"]:
+        functions = re.findall(
+            r"(public|private|protected|static|\s) +[\w\<\>\[\]]+\s+(\w+) *\([^\)]*\) *(\{?|[^;])",
+            content,
+            re.MULTILINE,
+        )
+    elif file_ext in ["go"]:
+        functions = re.findall(r"func .*\(.*\).*{", content, re.MULTILINE)
+
+    # Extract classes
+    classes = []
+    if file_ext in ["py"]:
+        classes = re.findall(r"class .*:", content, re.MULTILINE)
+    elif file_ext in ["js", "ts"]:
+        classes = re.findall(r"class .* {", content, re.MULTILINE)
+    elif file_ext in ["java", "c", "cpp", "cs"]:
+        classes = re.findall(
+            r"(public|private|protected|static|\s) +(class|interface) +(\w+)", 
+            content, 
+            re.MULTILINE
+        )
+
+    return summary
+```
+
+**Extracted information**:
+- Imports/dependencies
+- Class definitions
+- Function signatures
+- Configuration snippets (for config files)
+
+### 5. Token-Aware Analysis
+
+```python
+# Get the configured token limit from session state
+token_limit = st.session_state.get("token_limit", 64000)
+
+# Reserve some tokens for the model's response (typically 20-30%)
+analysis_token_limit = int(token_limit * 0.7)
+
+# Process files until we reach the token limit
+total_tokens = readme_tokens
+for file in code_files:
+    content = repo.get_contents(file.path, ref=default_branch)
+    decoded_content = base64.b64decode(content.content).decode()
+    
+    summary = summarize_file(file.path, decoded_content)
+    summary_tokens = estimate_tokens(summary, token_estimation_model)
+    
+    # Check if adding this summary would exceed our token limit
+    if total_tokens + summary_tokens > analysis_token_limit:
+        file_summaries["info"].append(
+            f"Analysis truncated: {file_count - i} more files not analyzed due to token limit."
+        )
+        break
+    
+    file_summaries[file.path.split(".")[-1]].append(summary)
+    total_tokens += summary_tokens
+```
+
+**Token management**:
+- Uses tiktoken for accurate token estimation
+- Reserves 30% of context window for model response
+- Prioritizes README (up to 70% of analysis budget)
+- Processes files in priority order until limit reached
+- Shows warning if approaching token limit
+
+### 6. Token Estimation
+
+```python
+def estimate_tokens(text, model="gpt-5.2"):
+    """
+    Estimate the number of tokens in a text string.
+    Uses tiktoken for OpenAI models, or falls back to a character-based approximation.
+    """
+    try:
+        # Try to use tiktoken for accurate estimation
+        enc = tiktoken.encoding_for_model(model)
+        return len(enc.encode(text))
+    except (ImportError, KeyError, ValueError):
+        # Fall back to character-based approximation
+        # English: ~4 chars per token
+        return len(text) // 4  # Conservative estimate for English text
+```
+
+## Configuration
+
+### Token Limits by Model
+
+STRIDE GPT automatically adjusts token limits based on your selected model:
+
+```python
+model_token_limits = {
+    "OpenAI API:gpt-5.2": {"default": 128000, "max": 400000},
+    "OpenAI API:gpt-5-mini": {"default": 64000, "max": 400000},
+    "OpenAI API:gpt-4.1": {"default": 128000, "max": 1000000},
+    "Anthropic API:claude-sonnet-4-5-20250929": {"default": 64000, "max": 200000},
+    "Google AI API:gemini-3-pro-preview": {"default": 200000, "max": 1000000},
+    # ... more models
+}
+```
+
+### Advanced Settings
+
+In the sidebar **Advanced Settings** expander:
+
+- **Maximum token limit for GitHub analysis**: Slider (4,000 - model max)
+- Adjusts automatically when you change models
+- Shows warning if repository analysis exceeds 90% of limit
+
+## Example Output
+
+```text
+Repository: https://github.com/owner/my-app
+
+README.md Content:
+# My Application
+
+A microservices-based e-commerce platform built with:
+- Frontend: React + TypeScript
+- Backend: Node.js + Express
+- Database: PostgreSQL + Redis
+- Authentication: JWT with Auth0
+- Deployment: Kubernetes on AWS EKS
+
+PY Files:
+File: backend/api/auth.py
+Imports:
+import jwt
+from flask import request, jsonify
+from functools import wraps
+
+Functions:
+def token_required(f):
+def login():
+def register():
+
+File: backend/api/users.py
+Imports:
+from flask import Blueprint, request, jsonify
+from models import User, db
+
+Classes:
+class UserController:
+
+Functions:
+def get_user(user_id):
+def update_user(user_id):
+def delete_user(user_id):
+
+JS Files:
+File: frontend/src/services/api.js
+Imports:
+import axios from 'axios';
+import { getAuthToken } from './auth';
+
+Functions:
+const apiClient = axios.create({
+const handleResponse = (response) =>
+const handleError = (error) =>
+
+Repository Analysis Summary:
+- Files analyzed: 42 of 127 total files
+- Token usage estimate: ~58,000 tokens
+- Token limit configured: 128,000 tokens
+```
+
+## Best Practices
+
+### 1. Use Descriptive READMEs
+
+Include in your README:
+- Architecture overview
+- Key technologies and frameworks
+- Authentication/authorization approach
+- Data flows and external integrations
+- Deployment architecture
+- Security measures already in place
+
+### 2. Adjust Token Limits
+
+**For small repositories** (< 50 files):
+- Use default token limit (64,000 - 128,000)
+
+**For large repositories** (> 100 files):
+- Increase token limit to model maximum
+- Choose models with larger context windows (GPT-4.1, Gemini 3 Pro)
+
+**For monorepos**:
+- Consider analyzing specific subdirectories manually
+- Use .gitignore patterns to exclude irrelevant code
+
+### 3. Review and Augment
+
+Always review the GitHub analysis output and add:
+- Deployment architecture details
+- Environment configurations (dev, staging, prod)
+- Third-party integrations not visible in code
+- Security controls at infrastructure level
+- Compliance requirements
+
+### 4. Private Repositories
+
+For private repositories, ensure your GitHub API key has:
+- **repo** scope (full control of private repositories)
+- For GitHub Enterprise: appropriate organization access
+
+### 5. Combine with Manual Description
+
+```text
+[GitHub analysis output]
+
+Additional context:
+- Application Type: Agentic AI application
+- The system uses LangChain for LLM orchestration
+- Vector store: Pinecone (multi-tenant with namespace isolation)
+- Agent has access to tools: web_search, send_email, create_calendar_event
+- RAG pipeline ingests user-uploaded documents (PDF, DOCX)
+- Authentication: OAuth2 with Google and Microsoft
+- Sensitive data: PII, health records (HIPAA compliance required)
+- Deployment: Kubernetes on AWS EKS with Istio service mesh
+```
+
+## Limitations
+
+### Token Limits
+- Large repositories may exceed token limits
+- Analysis is truncated when limit is reached
+- Priority files are analyzed first (see File Importance Ranking)
+
+### File Types
+- Only analyzes code files (see supported extensions)
+- Binary files, images, and media are ignored
+- Configuration files (YAML, JSON, TOML) show content preview only
+
+### Private Repositories
+- Requires GitHub API key with appropriate permissions
+- Rate limits apply (especially for GitHub.com free tier)
+
+### GitHub Enterprise
+- Must have network access to GitHub Enterprise instance
+- API endpoint must be accessible: `https://github.yourcompany.com/api/v3`
+
+## Troubleshooting
+
+### "No README.md found"
+- Not critical - analysis continues with code files only
+- Consider adding a README for better threat model context
+
+### "Analysis truncated: X more files not analyzed"
+- Increase token limit in Advanced Settings
+- Switch to a model with larger context window
+- Manually provide additional details for truncated components
+
+### "Unable to connect to GitHub"
+- Verify GitHub API key is correct
+- Check repository URL format: `https://github.com/owner/repo`
+- For GitHub Enterprise: verify hostname and network access
+- Ensure API key has required permissions (repo scope for private repos)
+
+### "Rate limit exceeded"
+- GitHub API has rate limits: 5,000 requests/hour (authenticated)
+- Wait for rate limit reset (check headers in error message)
+- For repeated analysis: use cached results or manual descriptions
+
+## GitHub API Key Setup
+
+### GitHub.com
+
+1. Go to https://github.com/settings/tokens
+2. Click **"Generate new token (classic)"**
+3. Select scopes:
+   - **repo** (for private repositories)
+   - **public_repo** (for public repositories only)
+4. Click **"Generate token"**
+5. Copy and paste into STRIDE GPT sidebar
+
+### GitHub Enterprise
+
+1. Go to `https://github.yourcompany.com/settings/tokens`
+2. Click **"Generate new token"**
+3. Select the same scopes as above
+4. Generate and copy token
+5. Paste into STRIDE GPT sidebar
+6. Enter repository URL: `https://github.yourcompany.com/owner/repo`
+
+## Security Considerations
+
+### API Key Storage
+
+- API keys are stored in session state only
+- Not persisted to disk or sent to any server besides GitHub
+- Deleted when you close the browser tab
+- Can be loaded from `.env` file for local deployments:
+
+```bash
+# .env
+GITHUB_API_KEY=ghp_xxxxxxxxxxxxx
+OPENAI_API_KEY=sk-xxxxxxxxxxxxx
+ANTHROPIC_API_KEY=sk-ant-xxxxxxxxxxxxx
+```
+
+### Repository Access
+
+- Analysis uses read-only GitHub API calls
+- No modifications are made to the repository
+- File contents are fetched but not stored permanently
+- Only code structure and summaries are extracted
+
+<CardGroup cols={2}>
+  <Card title="Agentic AI Applications" icon="robot" href="/advanced/agentic-ai">
+    Threat modeling for autonomous AI agents
+  </Card>
+  <Card title="Multi-Modal Analysis" icon="image" href="/advanced/multi-modal">
+    Analyze architecture diagrams with vision models
+  </Card>
+</CardGroup>

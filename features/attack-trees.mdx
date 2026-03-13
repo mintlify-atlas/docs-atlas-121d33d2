@@ -1,0 +1,328 @@
+---
+title: 'Attack Trees'
+description: 'Visualize attack paths with interactive Mermaid diagrams'
+icon: 'diagram-project'
+---
+
+## Overview
+
+Attack trees provide a structured, visual representation of how attackers could compromise your application. STRIDE GPT generates hierarchical attack trees showing the root goal, intermediate steps, and specific attack techniques, rendered as interactive Mermaid diagrams.
+
+## How Attack Trees Work
+
+An attack tree is a branching diagram where:
+- **Root node**: The attacker's ultimate goal (e.g., "Compromise Application")
+- **Intermediate nodes**: Sub-goals or attack paths
+- **Leaf nodes**: Specific attack techniques or vulnerabilities
+
+```mermaid
+graph TD
+    A1[Compromise Application]
+    A1 --> B1[Gain Unauthorized Access]
+    A1 --> B2[Exfiltrate Sensitive Data]
+    B1 --> C1[Exploit OAuth2 Vulnerabilities]
+    B1 --> C2[Brute Force Credentials]
+    B2 --> C3[SQL Injection via LLM Output]
+    B2 --> C4[Extract Training Data from Model]
+```
+
+## Application-Specific Attack Paths
+
+### Traditional Applications
+
+Attack trees for standard applications focus on:
+- Authentication bypass techniques
+- Authorization escalation paths
+- Data access through injection attacks
+- Network-based attacks
+
+### Generative AI Applications
+
+Adds LLM-specific attack vectors:
+
+<AccordionGroup>
+  <Accordion title="Prompt Injection Attacks" icon="message-code">
+    ```mermaid
+    graph TD
+        A[Hijack Model Behavior]
+        A --> B[Craft Malicious Input]
+        B --> C[Bypass Input Filters]
+        C --> D[Override System Instructions]
+        D --> E[Exfiltrate Data]
+        A --> F[Embed Hidden Instructions]
+        F --> G[Model Processes Content]
+        G --> H[Instructions Executed]
+    ```
+    
+    **Goal**: Manipulate LLM to perform unauthorized actions
+    
+    **Path**: Malicious input → Filter bypass → System override → Data exfiltration
+  </Accordion>
+  
+  <Accordion title="RAG/Knowledge Base Poisoning" icon="database">
+    ```mermaid
+    graph TD
+        A[Corrupt Model Responses]
+        A --> B[Identify Data Ingestion Points]
+        B --> C[Inject Malicious Content]
+        C --> D[Content Gets Embedded]
+        D --> E[Future Queries Return Poisoned Results]
+        A --> F[Manipulate Document Metadata]
+        F --> G[Bias Retrieval Results]
+    ```
+    
+    **Goal**: Poison retrieval to influence model outputs
+    
+    **Path**: Malicious document upload → Embedding → Biased retrieval → Corrupted responses
+  </Accordion>
+  
+  <Accordion title="Output Exploitation" icon="code">
+    ```mermaid
+    graph TD
+        A[Abuse Model Outputs]
+        A --> B[Trigger Malicious Code Generation]
+        B --> C[Output Used Without Sanitization]
+        C --> D[XSS/SQL Injection in Consumer]
+        A --> E[Generate Phishing Content]
+        E --> F[Social Engineering Attacks]
+    ```
+    
+    **Goal**: Exploit downstream systems via malicious outputs
+    
+    **Path**: Malicious prompt → Dangerous output → Unsanitized use → System compromise
+  </Accordion>
+</AccordionGroup>
+
+### Agentic AI Applications
+
+Includes sophisticated multi-step attack chains:
+
+<Tabs>
+  <Tab title="Agent Ecosystem Compromise">
+    ```mermaid
+    graph TD
+        A[Compromise Agent Ecosystem]
+        A --> B[Agent Impersonation]
+        B --> C1[Spoof Agent Credentials]
+        B --> C2[Replay Captured Messages]
+        B --> C3[Register Malicious Agent]
+        A --> D[Inter-Agent Message Attacks]
+        D --> E1[Tamper Message Content]
+        D --> E2[Inject Malicious Messages]
+        A --> F[Cascading Compromise]
+        F --> G[Use Trust to Attack Others]
+    ```
+    
+    Detected when description mentions: multi-agent, orchestration, CrewAI, AutoGen, LangGraph
+  </Tab>
+  
+  <Tab title="Execution Sandbox Escape">
+    ```mermaid
+    graph TD
+        A[Escape Execution Sandbox]
+        A --> B[Container Breakout]
+        B --> C1[Exploit Kernel Vulnerabilities]
+        B --> C2[Abuse Mounted Volumes]
+        B --> C3[Resource Exhaustion]
+        A --> D[Malicious Code Generation]
+        D --> E1[Prompt Injection for Backdoor]
+        D --> E2[Dependency Confusion]
+        A --> F[Environment Manipulation]
+        F --> G[Persist Across Sessions]
+    ```
+    
+    Detected when description mentions: code generation, execution, REPL, interpreter, sandbox
+  </Tab>
+  
+  <Tab title="Tool Ecosystem Compromise">
+    ```mermaid
+    graph TD
+        A[Compromise Tool Ecosystem]
+        A --> B[Malicious Tool Provider]
+        B --> C1[Compromise MCP Server]
+        B --> C2[Impersonate Legitimate Tool]
+        B --> C3[Supply Chain Attack]
+        A --> D[Tool Abuse Chains]
+        D --> E1[Chain Tools to Bypass Restrictions]
+        D --> E2[Read Secrets → Exfiltrate]
+        A --> F[Confused Deputy]
+        F --> G[Trick Agent into Tool Misuse]
+    ```
+    
+    Detected when description mentions: MCP servers, plugins, tools, function calling
+  </Tab>
+  
+  <Tab title="Memory Exploitation">
+    ```mermaid
+    graph TD
+        A[Exploit Agent Memory]
+        A --> B[Memory Poisoning]
+        B --> C1[Inject Malicious Content]
+        B --> C2[Corrupt Memory State]
+        B --> C3[Cross-Session Attack]
+        A --> D[Memory Extraction]
+        D --> E1[Query to Reveal Memories]
+        D --> E2[Extract Other Users' Context]
+        A --> F[Memory Manipulation]
+        F --> G[Delete Safety Memories]
+    ```
+    
+    Detected when description mentions: memory, context persistence, long-term memory
+  </Tab>
+</Tabs>
+
+## Cross-Component Attack Chains
+
+For agentic applications, attack trees include paths spanning multiple components:
+
+```mermaid
+graph TD
+    A[Multi-Layer Attack Chain]
+    A --> B[RAG Poisoning]
+    B --> C[Agent Goal Hijack]
+    C --> D[Tool Misuse]
+    D --> E[Data Exfiltration]
+    
+    A --> F[Tool Provider Compromise]
+    F --> G[Memory Poisoning]
+    G --> H[Future Session Hijacking]
+    
+    A --> I[Multi-Agent Manipulation]
+    I --> J[Cascading Failures]
+    J --> K[Observability Blind Spot]
+    K --> L[Persistent Access]
+```
+
+<Info>
+  Cross-layer attacks show how compromise in one area enables attacks on others, demonstrating the importance of defense-in-depth.
+</Info>
+
+## JSON Structure Format
+
+Attack trees are generated in JSON format and converted to Mermaid:
+
+```json
+{
+  "nodes": [
+    {
+      "id": "A1",
+      "label": "Compromise Application",
+      "children": [
+        {
+          "id": "B1",
+          "label": "Exploit Authentication Vulnerabilities",
+          "children": [
+            {
+              "id": "C1",
+              "label": "Brute Force Credentials",
+              "children": []
+            },
+            {
+              "id": "C2",
+              "label": "Session Token Theft",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "B2",
+          "label": "Exploit LLM Vulnerabilities",
+          "children": [
+            {
+              "id": "C3",
+              "label": "Prompt Injection Attack",
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Using the Feature
+
+<Steps>
+  <Step title="Navigate to Attack Tree Tab">
+    After entering your application description, switch to the "Attack Tree" tab.
+  </Step>
+  <Step title="Configure Application Details">
+    Ensure you've specified:
+    - Application type (Traditional/GenAI/Agentic)
+    - Architecture details (especially for agentic apps)
+    - Technologies and integrations
+  </Step>
+  <Step title="Generate Attack Tree">
+    Click "Generate Attack Tree" to create the visualization. The AI will:
+    - Analyze application architecture
+    - Detect patterns (RAG, multi-agent, code execution, etc.)
+    - Build hierarchical attack paths
+    - Map STRIDE categories to attack vectors
+  </Step>
+  <Step title="Explore Interactive Diagram">
+    The Mermaid diagram is interactive:
+    - Hover over nodes to highlight
+    - Follow paths from root to leaves
+    - Identify critical attack paths
+  </Step>
+  <Step title="Export Results">
+    Download the attack tree as:
+    - Markdown (with embedded Mermaid code)
+    - PNG/SVG image (using Mermaid export)
+  </Step>
+</Steps>
+
+## Source Code Reference
+
+Attack tree generation is implemented in `attack_tree.py`:
+
+- **`create_attack_tree_prompt()`** (lines 16-207): Generates prompts with application-specific attack vectors and architectural pattern detection
+- **`convert_tree_to_mermaid()`** (lines 210-247): Converts JSON tree structure to Mermaid syntax
+- **`create_json_structure_prompt()`** (lines 250-285): Defines the JSON schema for attack trees
+- **`clean_json_response()`** (lines 288-311): Parses JSON from LLM responses, handling markdown code blocks
+
+### Supported Model Functions
+
+- `get_attack_tree()` (line 315): OpenAI models
+- `get_attack_tree_google()` (line 722): Google Gemini models
+- `get_attack_tree_anthropic()` (line 457): Claude models with thinking mode support
+- `get_attack_tree_groq()` (line 566): Groq models
+- `get_attack_tree_mistral()` (line 389): Mistral models
+- `get_attack_tree_ollama()` (line 413): Ollama local models
+- `get_attack_tree_lm_studio()` (line 538): LM Studio models
+
+## Best Practices
+
+<Warning>
+  **Attack trees are visual aids, not exhaustive security analyses**
+  - Not all attack paths may be represented
+  - Focus on highest-risk paths first
+  - Combine with threat modeling for comprehensive coverage
+  - Validate paths against your actual implementation
+</Warning>
+
+<Tip>
+  **For detailed attack trees:**
+  - Describe component boundaries clearly
+  - Mention existing security controls (so the tree shows bypass paths)
+  - For agentic apps: specify agent communication protocols, tool permissions, memory isolation
+  - Use the improvement suggestions from threat modeling to add missing details
+</Tip>
+
+## Example Use Cases
+
+<CardGroup cols={2}>
+  <Card title="Security Reviews" icon="magnifying-glass">
+    Use attack trees to visualize threats during architecture reviews and identify weak points in design.
+  </Card>
+  <Card title="Penetration Testing" icon="shield">
+    Plan penetration test scenarios by following attack paths from root to leaves.
+  </Card>
+  <Card title="Security Training" icon="graduation-cap">
+    Educate developers on how attackers think and how systems can be compromised.
+  </Card>
+  <Card title="Risk Prioritization" icon="list-ol">
+    Identify which attack paths have the most critical impact and prioritize mitigations.
+  </Card>
+</CardGroup>

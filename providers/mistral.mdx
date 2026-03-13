@@ -1,0 +1,367 @@
+---
+title: "Mistral AI Provider"
+description: "Configure Mistral models including Mistral Large, Ministral, and Magistral reasoning models"
+---
+
+## Overview
+
+Mistral AI offers high-performance open-weight models with European data residency, strong multilingual support, and competitive pricing. The lineup includes flagship Mistral Large, efficient Ministral models, and reasoning-focused Magistral variants.
+
+<Note>
+  Mistral is ideal for European organizations requiring GDPR compliance and data sovereignty, with models hosted in EU data centers.
+</Note>
+
+## Available Models
+
+### Mistral Series
+
+<AccordionGroup>
+  <Accordion title="mistral-large-2512" icon="star" defaultOpen>
+    **Best for:** General-purpose threat modeling with high capability
+    
+    - **Context:** 64K default, up to 128K tokens
+    - **Reasoning:** Standard inference
+    - **Vision:** Not supported
+    - **Best Use:** Production threat models, complex applications
+    - **Released:** December 2025
+  </Accordion>
+  
+  <Accordion title="mistral-medium-2508" icon="balance-scale">
+    **Best for:** Balanced performance and cost
+    
+    - **Context:** 64K default, up to 128K tokens
+    - **Reasoning:** Standard inference
+    - **Vision:** Not supported
+    - **Best Use:** General-purpose threat modeling
+    - **Released:** August 2025
+  </Accordion>
+  
+  <Accordion title="mistral-small-2506" icon="bolt">
+    **Best for:** Fast, cost-effective analysis
+    
+    - **Context:** 24K default, up to 32K tokens
+    - **Reasoning:** Standard inference
+    - **Vision:** Not supported
+    - **Best Use:** Rapid iteration, smaller applications
+    - **Released:** June 2025
+  </Accordion>
+</AccordionGroup>
+
+### Ministral Series (Efficient Models)
+
+<AccordionGroup>
+  <Accordion title="ministral-14b-2512">
+    **Best for:** Edge deployment and cost optimization
+    
+    - **Context:** 64K default, up to 128K tokens
+    - **Parameters:** 14 billion
+    - **Vision:** Not supported
+    - **Best Use:** High-volume processing, local deployment
+    - **Released:** December 2025
+  </Accordion>
+  
+  <Accordion title="ministral-8b-2512">
+    **Best for:** Maximum efficiency
+    
+    - **Context:** 64K default, up to 128K tokens
+    - **Parameters:** 8 billion
+    - **Vision:** Not supported
+    - **Best Use:** Lightweight threat modeling, testing
+    - **Released:** December 2025
+  </Accordion>
+</AccordionGroup>
+
+### Magistral Series (Reasoning Models)
+
+<AccordionGroup>
+  <Accordion title="magistral-medium-2509">
+    **Best for:** Complex reasoning tasks
+    
+    - **Context:** 32K default, up to 40K tokens
+    - **Reasoning:** Enhanced reasoning capability
+    - **Vision:** Not supported
+    - **Best Use:** Complex security architectures, critical systems
+    - **Released:** September 2025
+  </Accordion>
+  
+  <Accordion title="magistral-small-2509">
+    **Best for:** Efficient reasoning
+    
+    - **Context:** 32K default, up to 40K tokens
+    - **Reasoning:** Enhanced reasoning capability
+    - **Vision:** Not supported
+    - **Best Use:** Cost-effective reasoning for moderate complexity
+    - **Released:** September 2025
+  </Accordion>
+</AccordionGroup>
+
+## Configuration
+
+### 1. Get an API Key
+
+<Steps>
+  <Step title="Create Mistral Account">
+    Visit [Mistral AI Console](https://console.mistral.ai/) and create an account.
+  </Step>
+  
+  <Step title="Navigate to API Keys">
+    Go to [API Keys section](https://console.mistral.ai/api-keys/) in the console.
+  </Step>
+  
+  <Step title="Create New Key">
+    Click **Create API Key**, name it, and copy the key immediately.
+  </Step>
+  
+  <Step title="Add Payment Method">
+    Add billing information in [Billing settings](https://console.mistral.ai/billing) to use paid models.
+  </Step>
+</Steps>
+
+<Warning>
+  Store your Mistral API key securely. Never commit it to version control or share it publicly.
+</Warning>
+
+### 2. Configure in STRIDE GPT
+
+#### Option A: UI Configuration
+
+1. Open STRIDE GPT in your browser
+2. In the sidebar, select **Mistral API** from the model provider dropdown
+3. Enter your API key in the **Mistral API key** field
+4. Select your preferred model (e.g., `mistral-large-2512`)
+5. (Optional) Adjust the **Maximum token limit** in Advanced Settings
+
+#### Option B: Environment Variables
+
+Create or edit `.env` in the STRIDE GPT root directory:
+
+```bash
+# Mistral AI Configuration
+MISTRAL_API_KEY=...
+```
+
+The key will be automatically loaded on startup.
+
+## Features
+
+### European Data Residency
+
+<Accordion title="GDPR Compliance & Data Sovereignty" icon="scale-balanced">
+  Mistral AI offers European data residency:
+  
+  - **Hosting:** EU data centers (France)
+  - **Compliance:** GDPR-compliant processing
+  - **Data Governance:** Meets European data sovereignty requirements
+  - **Use Case:** Ideal for European organizations with regulatory constraints
+  
+  **Important:** Verify current data processing locations in your Mistral AI contract.
+</Accordion>
+
+### Multilingual Support
+
+Mistral models excel at multilingual tasks:
+
+- **Languages:** English, French, German, Spanish, Italian, and more
+- **Use Case:** Generate threat models in native European languages
+- **Benefit:** Better analysis for non-English codebases and documentation
+
+### Context Windows
+
+- **Mistral Large/Medium:** 64K default, 128K max
+- **Mistral Small:** 24K default, 32K max
+- **Ministral:** 64K default, 128K max
+- **Magistral:** 32K default, 40K max
+
+**Token Management:**
+Adjust in **Advanced Settings** based on application size and GitHub repo analysis needs.
+
+### Model Selection Guidance
+
+<CardGroup cols={2}>
+  <Card title="For Most Users" icon="circle-check">
+    **mistral-large-2512**
+    
+    Best overall quality and capability
+  </Card>
+  <Card title="Balanced Option" icon="balance-scale">
+    **mistral-medium-2508**
+    
+    Good quality at lower cost
+  </Card>
+  <Card title="Speed & Cost" icon="gauge-high">
+    **ministral-14b-2512**
+    
+    Fast, efficient, cost-effective
+  </Card>
+  <Card title="Complex Systems" icon="brain">
+    **magistral-medium-2509**
+    
+    Reasoning for critical applications
+  </Card>
+</CardGroup>
+
+## Pricing Considerations
+
+<Note>
+  Current pricing (as of March 2026):
+  
+  **Mistral Series:**
+  - **Large**: ~$2/1M input, ~$6/1M output tokens
+  - **Medium**: ~$1.35/1M input, ~$4.05/1M output tokens
+  - **Small**: ~$0.20/1M input, ~$0.60/1M output tokens
+  
+  **Ministral Series:**
+  - **14B**: ~$0.10/1M input, ~$0.30/1M output tokens
+  - **8B**: ~$0.05/1M input, ~$0.15/1M output tokens
+  
+  **Magistral Series:**
+  - **Medium**: ~$1.50/1M input, ~$4.50/1M output tokens
+  - **Small**: ~$0.30/1M input, ~$0.90/1M output tokens
+  
+  Check [Mistral AI Pricing](https://mistral.ai/technology/#pricing) for current rates.
+</Note>
+
+**Cost Optimization Tips:**
+
+1. Use **Ministral 8B** for development and testing
+2. Use **Medium** or **Ministral 14B** for production
+3. Reserve **Large** for complex/critical systems
+4. Use **Magistral** only when reasoning is essential
+5. European organizations: factor in data residency value
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Error: Invalid API Key" icon="key">
+    **Causes:**
+    - Key copied incorrectly
+    - Key revoked or expired
+    - Wrong key format
+    
+    **Solution:**
+    Generate a new key from [Mistral Console](https://console.mistral.ai/api-keys/).
+  </Accordion>
+  
+  <Accordion title="Error: Rate Limit Exceeded" icon="clock">
+    **Causes:**
+    - API tier limits exceeded
+    - Too many concurrent requests
+    
+    **Solution:**
+    - Wait 60 seconds and retry
+    - Check [Usage Dashboard](https://console.mistral.ai/usage)
+    - Upgrade tier if needed
+  </Accordion>
+  
+  <Accordion title="No Vision Support" icon="image-slash">
+    **Limitation:**
+    Mistral models do not currently support image analysis.
+    
+    **Workaround:**
+    - Manually describe architecture diagrams in text
+    - Use OpenAI, Anthropic, or Google for vision tasks
+    - Export diagram as text representation
+  </Accordion>
+  
+  <Accordion title="Smaller Context Windows" icon="compress">
+    **Limitation:**
+    Mistral models have smaller context windows than Gemini (128K vs 1M).
+    
+    **Workaround:**
+    - Reduce GitHub analysis token limits
+    - Focus descriptions on key components
+    - Break large systems into smaller threat models
+    - Use Google Gemini for very large codebases
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="API Key Management" icon="shield">
+    - Use separate keys for dev/prod environments
+    - Rotate keys quarterly
+    - Set spending alerts in Mistral Console
+    - Use `.env` files (add to `.gitignore`)
+    - Never log keys or expose in error messages
+  </Accordion>
+  
+  <Accordion title="Model Selection Strategy" icon="sitemap">
+    **Development Phase:**
+    - Use **Ministral 8B** for rapid testing
+    - Lower token limits to minimize costs
+    
+    **Production Threat Models:**
+    - Use **Mistral Large** for critical applications
+    - Use **Medium** or **Ministral 14B** for standard apps
+    - Use **Magistral** for complex security architectures
+  </Accordion>
+  
+  <Accordion title="European Deployment" icon="earth-europe">
+    **When to choose Mistral:**
+    - GDPR compliance required
+    - European data residency mandated
+    - Regulatory constraints on US cloud services
+    - Multilingual European applications
+    
+    **Verification:**
+    - Review Mistral's data processing agreement
+    - Confirm EU hosting in your contract
+    - Validate compliance requirements with legal team
+  </Accordion>
+  
+  <Accordion title="Working Without Vision" icon="text">
+    Since Mistral doesn't support images:
+    
+    - Provide detailed text descriptions of architectures
+    - Use ASCII art or text-based diagrams
+    - Export diagrams to structured text (e.g., component lists)
+    - Describe data flows explicitly in the application description
+  </Accordion>
+</AccordionGroup>
+
+## Comparison with Other Providers
+
+<CardGroup cols={2}>
+  <Card title="vs OpenAI" icon="scale-balanced">
+    **Mistral strengths:**
+    - European data residency
+    - Lower cost (especially Ministral)
+    - Multilingual capability
+    
+    **OpenAI strengths:**
+    - Vision support
+    - Larger context (GPT-4.1: 1M)
+    - GPT-5 reasoning models
+  </Card>
+  <Card title="vs Google Gemini" icon="scale-balanced">
+    **Mistral strengths:**
+    - European data residency
+    - Competitive pricing
+    - Reasoning models (Magistral)
+    
+    **Gemini strengths:**
+    - Much larger context (1M vs 128K)
+    - Vision support
+    - Free tier available
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Generate Threat Models"
+    icon="shield-halved"
+    href="/features/threat-modeling"
+  >
+    Create comprehensive threat models with Mistral
+  </Card>
+  <Card
+    title="Compare Providers"
+    icon="globe"
+    href="/providers/overview"
+  >
+    See how Mistral compares to other options
+  </Card>
+</CardGroup>
