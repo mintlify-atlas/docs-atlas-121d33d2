@@ -1,0 +1,129 @@
+{
+  "projectType": "saas",
+  "projectName": "STRIDE GPT",
+  "projectDescription": "An AI-powered threat modeling tool that leverages LLMs to generate threat models based on the STRIDE methodology.",
+  "theme": "aspen",
+  "primaryColor": "#8B5CF6",
+  "lightColor": "#A78BFA",
+  "darkColor": "#6D28D9",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/threat-modeling",
+              "features/attack-trees",
+              "features/risk-scoring",
+              "features/mitigations",
+              "features/test-generation"
+            ]
+          },
+          {
+            "group": "Advanced Usage",
+            "pages": [
+              "advanced/agentic-ai",
+              "advanced/genai-applications",
+              "advanced/multi-modal",
+              "advanced/github-analysis"
+            ]
+          },
+          {
+            "group": "LLM Providers",
+            "pages": [
+              "providers/overview",
+              "providers/openai",
+              "providers/anthropic",
+              "providers/google",
+              "providers/mistral",
+              "providers/groq",
+              "providers/local-models"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/docker",
+              "deployment/environment-variables",
+              "deployment/enterprise"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "security/best-practices",
+              "security/data-privacy",
+              "security/api-keys"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "STRIDE Methodology",
+            "pages": [
+              "reference/stride-overview",
+              "reference/threat-categories"
+            ]
+          },
+          {
+            "group": "OWASP Integration",
+            "pages": [
+              "reference/owasp-llm-top-10",
+              "reference/owasp-agentic-top-10"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "reference/changelog",
+              "reference/contributing",
+              "reference/license"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "AI-powered threat modeling using STRIDE methodology",
+    "Support for multiple LLM providers (OpenAI, Anthropic, Google, Mistral, Groq, local models)",
+    "Attack tree generation and visualization with Mermaid diagrams",
+    "DREAD risk scoring for identified threats",
+    "Automated mitigation suggestions",
+    "Gherkin test case generation",
+    "Multi-modal threat modeling with image analysis",
+    "GitHub repository analysis for comprehensive threat modeling",
+    "Agentic AI threat modeling with OWASP Top 10 for Agentic Applications",
+    "GenAI threat modeling with OWASP LLM Top 10 integration",
+    "Architectural pattern detection (RAG, multi-agent, code execution)",
+    "Docker container support for easy deployment",
+    "Environment variable support for secure configuration",
+    "Downloadable outputs in Markdown format"
+  ],
+  "publicApiSurface": [
+    "Streamlit web application interface",
+    "Threat model generation (threat_model.py)",
+    "Attack tree generation (attack_tree.py)",
+    "DREAD risk assessment (dread.py)",
+    "Mitigation suggestions (mitigations.py)",
+    "Test case generation (test_cases.py)",
+    "Image analysis for architecture diagrams",
+    "GitHub repository analysis",
+    "Support for 7 LLM provider types",
+    "Docker container deployment",
+    "Environment variable configuration"
+  ]
+}
